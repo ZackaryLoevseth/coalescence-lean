@@ -1,0 +1,1002 @@
+inductive Coal.Rev.{u_2} (V : Type u_2) [inst._@.Coal.Reversible.2618826823._hygCtx._hyg.17 : Fintype V] : Type u_2
+
+def Coal.toKernel.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Chain.2949636229._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Chain.2949636229._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Chain.2949636229._hygCtx._hyg.9 : Countable S],
+  (S → MeasureTheory.Measure S) → ProbabilityTheory.Kernel S S :=
+  fun {S : Type u_1} [inst._@.Coal.Chain.2949636229._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Chain.2949636229._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Chain.2949636229._hygCtx._hyg.9 : Countable S] (κ : S → MeasureTheory.Measure S) =>
+  ProbabilityTheory.Kernel.ofFunOfCountable
+    (fun (s : S) => ite (MeasureTheory.IsProbabilityMeasure (κ s)) (κ s) (MeasureTheory.Measure.dirac s))
+
+def Coal.chain.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Chain.1156864208._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Chain.1156864208._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Chain.1156864208._hygCtx._hyg.9 : Countable S],
+  (S → MeasureTheory.Measure S) → S → MeasureTheory.Measure (Nat → S) :=
+  fun {S : Type u_1} [inst._@.Coal.Chain.1156864208._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Chain.1156864208._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Chain.1156864208._hygCtx._hyg.9 : Countable S] (κ : S → MeasureTheory.Measure S) (s₀ : S) =>
+  ProbabilityTheory.Kernel.trajMeasure (MeasureTheory.Measure.dirac s₀)
+    (fun (n : Nat) =>
+    ProbabilityTheory.Kernel.comap (Coal.toKernel κ)
+      (fun (h : Subtype (fun (x : Nat) => Membership.mem (Finset.Iic n) x) → S) => h (Subtype.mk n _)) _)
+
+def Coal.jump.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Process.2471608985._hygCtx._hyg.3 : MeasurableSpace S],
+  (S → MeasureTheory.Measure S) → S → MeasureTheory.Measure S :=
+  fun {S : Type u_1} [inst._@.Coal.Process.2471608985._hygCtx._hyg.3 : MeasurableSpace S]
+    (rate : S → MeasureTheory.Measure S) (s : S) =>
+  ite (Eq (DFunLike.coe (rate s) Set.univ) (OfNat.ofNat 0)) (MeasureTheory.Measure.dirac s)
+    (HSMul.hSMul (Inv.inv (DFunLike.coe (rate s) Set.univ)) (rate s))
+
+def Coal.ctmc.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Process.233524363._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Process.233524363._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Process.233524363._hygCtx._hyg.9 : Countable S],
+  (S → MeasureTheory.Measure S) → S → MeasureTheory.Measure (Prod (Nat → S) (Nat → Real)) :=
+  fun {S : Type u_1} [inst._@.Coal.Process.233524363._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Process.233524363._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Process.233524363._hygCtx._hyg.9 : Countable S] (rate : S → MeasureTheory.Measure S) (s₀ : S) =>
+  MeasureTheory.Measure.prod (Coal.chain (Coal.jump rate) s₀)
+    (MeasureTheory.Measure.infinitePi
+      (fun (x._@.Coal.Process.233524363._hygCtx._hyg.53 : Nat) => ProbabilityTheory.expMeasure (OfNat.ofNat 1)))
+
+def Coal.wait.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Process.1237237852._hygCtx._hyg.3 : MeasurableSpace S],
+  (S → MeasureTheory.Measure S) → Prod (Nat → S) (Nat → Real) → Nat → ENNReal :=
+  fun {S : Type u_1} [inst._@.Coal.Process.1237237852._hygCtx._hyg.3 : MeasurableSpace S]
+    (rate : S → MeasureTheory.Measure S) («ω» : Prod (Nat → S) (Nat → Real)) (n : Nat) =>
+  HDiv.hDiv (ENNReal.ofReal (Prod.snd «ω» n)) (DFunLike.coe (rate (Prod.fst «ω» n)) Set.univ)
+
+def Coal.enter.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Process.1237237852._hygCtx._hyg.3 : MeasurableSpace S],
+  (S → MeasureTheory.Measure S) → Prod (Nat → S) (Nat → Real) → Nat → ENNReal :=
+  fun {S : Type u_1} [inst._@.Coal.Process.2477941730._hygCtx._hyg.3 : MeasurableSpace S]
+    (rate : S → MeasureTheory.Measure S) («ω» : Prod (Nat → S) (Nat → Real)) (n : Nat) =>
+  Finset.sum (Finset.range n) (fun (k : Nat) => Coal.wait rate «ω» k)
+
+def Coal.StateAt.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Process.449126963._hygCtx._hyg.3 : MeasurableSpace S],
+  (S → MeasureTheory.Measure S) → Prod (Nat → S) (Nat → Real) → ENNReal → S → Prop :=
+  fun {S : Type u_1} [inst._@.Coal.Process.449126963._hygCtx._hyg.3 : MeasurableSpace S]
+    (rate : S → MeasureTheory.Measure S) («ω» : Prod (Nat → S) (Nat → Real)) (t : ENNReal) (s : S) =>
+  Exists
+    (fun (n : Nat) =>
+    And (LE.le (Coal.enter rate «ω» n) t)
+      (And (LT.lt t (Coal.enter rate «ω» (HAdd.hAdd n (OfNat.ofNat 1)))) (Eq (Prod.fst «ω» n) s)))
+
+def Coal.hit.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Process.3330623438._hygCtx._hyg.3 : MeasurableSpace S],
+  (S → MeasureTheory.Measure S) → Set S → Prod (Nat → S) (Nat → Real) → ENNReal :=
+  fun {S : Type u_1} [inst._@.Coal.Process.3330623438._hygCtx._hyg.3 : MeasurableSpace S]
+    (rate : S → MeasureTheory.Measure S) (A : Set S) («ω» : Prod (Nat → S) (Nat → Real)) =>
+  InfSet.sInf
+    (Set.ofPred (fun (t : ENNReal) => Exists (fun (s : S) => And (Membership.mem A s) (Coal.StateAt rate «ω» t s))))
+
+def Coal.meanHit.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Process.2559936128._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Process.2559936128._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Process.2559936128._hygCtx._hyg.9 : Countable S],
+  (S → MeasureTheory.Measure S) → Set S → S → ENNReal :=
+  fun {S : Type u_1} [inst._@.Coal.Process.2559936128._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Process.2559936128._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Process.2559936128._hygCtx._hyg.9 : Countable S] (rate : S → MeasureTheory.Measure S) (A : Set S)
+    (s₀ : S) =>
+  MeasureTheory.lintegral (Coal.ctmc rate s₀)
+    (fun («ω» : Prod (Nat → S) (Nat → Real)) => Coal.hit rate A «ω»)
+
+def Coal.walkRate.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Theorem.3254979843._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Theorem.3254979843._hygCtx._hyg.9 : MeasurableSpace V],
+  Coal.Rev V → V → MeasureTheory.Measure V :=
+  fun {V : Type u_1} [inst._@.Coal.Theorem.3254979843._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Theorem.3254979843._hygCtx._hyg.9 : MeasurableSpace V] (C : Coal.Rev V) (x : V) =>
+  Finset.sum Finset.univ
+    (fun (y : V) => HSMul.hSMul (ENNReal.ofReal (Coal.Rev.q C x y)) (MeasureTheory.Measure.dirac y))
+
+def Coal.mergeRate.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Theorem.2118891138._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Theorem.2118891138._hygCtx._hyg.6 : DecidableEq V],
+  Coal.Rev V → Finset V → MeasureTheory.Measure (Finset V) :=
+  fun {V : Type u_1} [inst._@.Coal.Theorem.2118891138._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Theorem.2118891138._hygCtx._hyg.6 : DecidableEq V] (C : Coal.Rev V) (A : Finset V) =>
+  Finset.sum A
+    (fun (v : V) =>
+    Finset.sum Finset.univ
+      (fun (y : V) =>
+      HSMul.hSMul (ENNReal.ofReal (Coal.Rev.q C v y))
+        (MeasureTheory.Measure.dirac (Insert.insert y (Finset.erase A v)))))
+
+def Coal.kemenyTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Voter.1333349106._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Voter.1333349106._hygCtx._hyg.22 : MeasurableSpace V]
+    [inst._@.Coal.Voter.1333349106._hygCtx._hyg.25 : DiscreteMeasurableSpace V],
+  Coal.Rev V → ENNReal :=
+  fun {V : Type u_1} [inst._@.Coal.Theorem.2604408078._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Theorem.2604408078._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Theorem.2604408078._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V) =>
+  Finset.sum Finset.univ
+    (fun (x : V) =>
+    Finset.sum Finset.univ
+      (fun (z : V) =>
+      HMul.hMul (ENNReal.ofReal (HMul.hMul (Coal.Rev.pi C x) (Coal.Rev.pi C z)))
+        (Coal.meanHit (Coal.walkRate C) (Singleton.singleton z) x)))
+
+def Coal.mergeTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Theorem.3695855514._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Theorem.3695855514._hygCtx._hyg.6 : DecidableEq V],
+  Coal.Rev V → Finset V → ENNReal :=
+  fun {V : Type u_1} [inst._@.Coal.Theorem.3695855514._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Theorem.3695855514._hygCtx._hyg.6 : DecidableEq V] (C : Coal.Rev V) (A : Finset V) =>
+  Coal.meanHit (Coal.mergeRate C) (Set.ofPred (fun (B : Finset V) => LE.le (Finset.card B) (OfNat.ofNat 1))) A
+
+def Coal.hitTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Voter.3767045247._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Voter.3767045247._hygCtx._hyg.22 : MeasurableSpace V]
+    [inst._@.Coal.Voter.3767045247._hygCtx._hyg.25 : DiscreteMeasurableSpace V],
+  Coal.Rev V → V → V → ENNReal :=
+  fun {V : Type u_1} [inst._@.Coal.Voter.3767045247._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Voter.3767045247._hygCtx._hyg.22 : MeasurableSpace V]
+    [inst._@.Coal.Voter.3767045247._hygCtx._hyg.25 : DiscreteMeasurableSpace V] (C : Coal.Rev V) (x y : V) =>
+  Coal.meanHit (Coal.walkRate C) (Singleton.singleton y) x
+
+def Coal.commuteTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Voter.1333349106._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Voter.1333349106._hygCtx._hyg.22 : MeasurableSpace V]
+    [inst._@.Coal.Voter.1333349106._hygCtx._hyg.25 : DiscreteMeasurableSpace V],
+  Coal.Rev V → ENNReal :=
+  fun {V : Type u_1} [inst._@.Coal.Voter.1333349106._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Voter.1333349106._hygCtx._hyg.22 : MeasurableSpace V]
+    [inst._@.Coal.Voter.1333349106._hygCtx._hyg.25 : DiscreteMeasurableSpace V] (C : Coal.Rev V) =>
+  iSup (fun (x : V) => iSup (fun (y : V) => HAdd.hAdd (Coal.hitTime C x y) (Coal.hitTime C y x)))
+
+def Coal.Consensus.{u_3 u_4} (V : Type u_3) (O : Type u_4) : Set (V → O) :=
+  Set.ofPred (fun (ξ : V → O) => forall (x y : V), Eq (ξ x) (ξ y))
+
+def Coal.voterRate.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.Voter.3723221129._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Voter.3723221129._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Voter.3723221129._hygCtx._hyg.10 : MeasurableSpace O],
+  Coal.Rev V → (V → O) → MeasureTheory.Measure (V → O) :=
+  fun {V : Type u_1} [inst._@.Coal.Voter.3723221129._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Voter.3723221129._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Voter.3723221129._hygCtx._hyg.10 : MeasurableSpace O] (C : Coal.Rev V) (ξ : V → O) =>
+  Finset.sum Finset.univ
+    (fun (v : V) =>
+    Finset.sum Finset.univ
+      (fun (y : V) =>
+      HSMul.hSMul (ENNReal.ofReal (Coal.Rev.q C v y)) (MeasureTheory.Measure.dirac (Function.update ξ v (ξ y)))))
+
+def Coal.consensusTime.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.Voter.861011024._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Voter.861011024._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Voter.861011024._hygCtx._hyg.10 : Fintype O]
+    [inst._@.Coal.Voter.861011024._hygCtx._hyg.16 : MeasurableSpace O]
+    [inst._@.Coal.Voter.861011024._hygCtx._hyg.19 : DiscreteMeasurableSpace O],
+  Coal.Rev V → (V → O) → ENNReal :=
+  fun {V : Type u_1} [inst._@.Coal.Voter.861011024._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Voter.861011024._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Voter.861011024._hygCtx._hyg.10 : Fintype O]
+    [inst._@.Coal.Voter.861011024._hygCtx._hyg.16 : MeasurableSpace O]
+    [inst._@.Coal.Voter.861011024._hygCtx._hyg.19 : DiscreteMeasurableSpace O] (C : Coal.Rev V) (ξ : V → O) =>
+  Coal.meanHit (Coal.voterRate C) (Coal.Consensus V O) ξ
+
+def Coal.hitStep.{u_1} :
+  forall {S : Type u_1}, Set S → (Nat → S) → ENNReal :=
+  fun {S : Type u_1} (A : Set S) («ω» : Nat → S) =>
+  iInf
+    (fun (n : Nat) =>
+    iInf (fun (x._@.Coal.Steps.2447791394._hygCtx._hyg.35 : Membership.mem A («ω» n)) => Nat.cast n))
+
+def Coal.meanSteps.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Process.2559936128._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Process.2559936128._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Process.2559936128._hygCtx._hyg.9 : Countable S],
+  (S → MeasureTheory.Measure S) → Set S → S → ENNReal :=
+  fun {S : Type u_1} [inst._@.Coal.Steps.1443321525._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Steps.1443321525._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Steps.1443321525._hygCtx._hyg.9 : Countable S] (κ : S → MeasureTheory.Measure S) (A : Set S)
+    (s₀ : S) =>
+  MeasureTheory.lintegral (Coal.chain κ s₀) (fun («ω» : Nat → S) => Coal.hitStep A «ω»)
+
+def Coal.deathBirth.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.Updating.1098802593._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Updating.1098802593._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Updating.1098802593._hygCtx._hyg.10 : MeasurableSpace O] (G : SimpleGraph V)
+    [inst._@.Coal.Updating.1098802593._hygCtx._hyg.15 : DecidableRel (SimpleGraph.Adj G)],
+  (V → O) → MeasureTheory.Measure (V → O) :=
+  fun {V : Type u_1} [inst._@.Coal.Updating.1098802593._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Updating.1098802593._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Updating.1098802593._hygCtx._hyg.10 : MeasurableSpace O] (G : SimpleGraph V)
+    [inst._@.Coal.Updating.1098802593._hygCtx._hyg.15 : DecidableRel (SimpleGraph.Adj G)] (ξ : V → O) =>
+  Finset.sum Finset.univ
+    (fun (v : V) =>
+    Finset.sum (SimpleGraph.neighborFinset G v)
+      (fun (y : V) =>
+      HSMul.hSMul (HMul.hMul (Inv.inv (Nat.cast (Fintype.card V))) (Inv.inv (Nat.cast (SimpleGraph.degree G v))))
+        (MeasureTheory.Measure.dirac (Function.update ξ v (ξ y)))))
+
+def Coal.birthDeath.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.Updating.1098802593._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Updating.1098802593._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Updating.1098802593._hygCtx._hyg.10 : MeasurableSpace O] (G : SimpleGraph V)
+    [inst._@.Coal.Updating.1098802593._hygCtx._hyg.15 : DecidableRel (SimpleGraph.Adj G)],
+  (V → O) → MeasureTheory.Measure (V → O) :=
+  fun {V : Type u_1} [inst._@.Coal.Updating.4115945185._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Updating.4115945185._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Updating.4115945185._hygCtx._hyg.10 : MeasurableSpace O] (G : SimpleGraph V)
+    [inst._@.Coal.Updating.4115945185._hygCtx._hyg.15 : DecidableRel (SimpleGraph.Adj G)] (ξ : V → O) =>
+  Finset.sum Finset.univ
+    (fun (y : V) =>
+    Finset.sum (SimpleGraph.neighborFinset G y)
+      (fun (v : V) =>
+      HSMul.hSMul (HMul.hMul (Inv.inv (Nat.cast (Fintype.card V))) (Inv.inv (Nat.cast (SimpleGraph.degree G y))))
+        (MeasureTheory.Measure.dirac (Function.update ξ v (ξ y)))))
+
+def Coal.complete.{u_1} (V : Type u_1) :
+  forall [inst._@.Coal.Lower.2554959330._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Lower.2554959330._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Lower.2554959330._hygCtx._hyg.9 : Nontrivial V],
+  Coal.Rev V :=
+  fun [inst._@.Coal.Lower.2554959330._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Lower.2554959330._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Lower.2554959330._hygCtx._hyg.9 : Nontrivial V] =>
+  Coal.Rev.mk (fun (x._@.Coal.Lower.2554959330._hygCtx._hyg.23 : V) => Inv.inv (Nat.cast (Fintype.card V)))
+    (fun (x y : V) => ite (Eq x y) (OfNat.ofNat 0) (Inv.inv (HSub.hSub (Nat.cast (Fintype.card V)) (OfNat.ofNat 1)))) _
+    _ _ _
+
+def Coal.Rev.Irreducible.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Finite.1584982933._hygCtx._hyg.3 : Fintype V], Coal.Rev V → Prop :=
+  fun {V : Type u_1} [inst._@.Coal.Finite.1584982933._hygCtx._hyg.3 : Fintype V] (C : Coal.Rev V) =>
+  forall (x y : V),
+  Relation.ReflTransGen (fun (a b : V) => LT.lt (OfNat.ofNat 0) (Coal.Rev.q C a b)) x y
+
+def Coal.Met.{u_3 u_4} (V : Type u_3) (O : Type u_4) : Set (V → O) :=
+  Set.ofPred (fun (x : V → O) => Exists (fun (i : V) => Exists (fun (j : V) => And (Ne i j) (Eq (x i) (x j)))))
+
+def Coal.walksRate.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.FirstMeeting.736041521._hygCtx._hyg.3 : Fintype V] {ι : Type u_2}
+    [inst._@.Coal.FirstMeeting.736041521._hygCtx._hyg.10 : Fintype ι]
+    [inst._@.Coal.FirstMeeting.736041521._hygCtx._hyg.13 : DecidableEq ι]
+    [inst._@.Coal.FirstMeeting.736041521._hygCtx._hyg.16 : MeasurableSpace V],
+  Coal.Rev V → (ι → V) → MeasureTheory.Measure (ι → V) :=
+  fun {V : Type u_1} [inst._@.Coal.FirstMeeting.736041521._hygCtx._hyg.3 : Fintype V] {ι : Type u_2}
+    [inst._@.Coal.FirstMeeting.736041521._hygCtx._hyg.10 : Fintype ι]
+    [inst._@.Coal.FirstMeeting.736041521._hygCtx._hyg.13 : DecidableEq ι]
+    [inst._@.Coal.FirstMeeting.736041521._hygCtx._hyg.16 : MeasurableSpace V] (C : Coal.Rev V) (x : ι → V) =>
+  Finset.sum Finset.univ
+    (fun (i : ι) =>
+    Finset.sum Finset.univ
+      (fun (a : V) =>
+      HSMul.hSMul (ENNReal.ofReal (Coal.Rev.q C (x i) a)) (MeasureTheory.Measure.dirac (Function.update x i a))))
+
+def Coal.meetTime.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.FirstMeeting.3729854498._hygCtx._hyg.3 : Fintype V] {ι : Type u_2}
+    [inst._@.Coal.FirstMeeting.3729854498._hygCtx._hyg.10 : Fintype ι]
+    [inst._@.Coal.FirstMeeting.3729854498._hygCtx._hyg.13 : DecidableEq ι]
+    [inst._@.Coal.FirstMeeting.3729854498._hygCtx._hyg.16 : MeasurableSpace V]
+    [inst._@.Coal.FirstMeeting.3729854498._hygCtx._hyg.19 : DiscreteMeasurableSpace V],
+  Coal.Rev V → (ι → V) → ENNReal :=
+  fun {V : Type u_1} [inst._@.Coal.FirstMeeting.3729854498._hygCtx._hyg.3 : Fintype V] {ι : Type u_2}
+    [inst._@.Coal.FirstMeeting.3729854498._hygCtx._hyg.10 : Fintype ι]
+    [inst._@.Coal.FirstMeeting.3729854498._hygCtx._hyg.13 : DecidableEq ι]
+    [inst._@.Coal.FirstMeeting.3729854498._hygCtx._hyg.16 : MeasurableSpace V]
+    [inst._@.Coal.FirstMeeting.3729854498._hygCtx._hyg.19 : DiscreteMeasurableSpace V] (C : Coal.Rev V)
+    (x : ι → V) =>
+  Coal.meanHit (Coal.walksRate C) (Coal.Met ι V) x
+
+def Coal.twoStates (p : Real) (h0 : LT.lt (OfNat.ofNat 0) p) (h1 : LT.lt p (OfNat.ofNat 1)) :
+  Coal.Rev (Fin (OfNat.ofNat 2)) :=
+  Coal.Rev.mk (Matrix.vecCons (HSub.hSub (OfNat.ofNat 1) p) (Matrix.vecCons p Matrix.vecEmpty))
+    (fun (x y : Fin (OfNat.ofNat 2)) =>
+    ite (Eq x y) (OfNat.ofNat 0) (Matrix.vecCons (HSub.hSub (OfNat.ofNat 1) p) (Matrix.vecCons p Matrix.vecEmpty) y)) _
+    _ _ _
+
+def Coal.Rev.L.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Reversible.3668986432._hygCtx._hyg.3 : Fintype V],
+  Coal.Rev V → (V → Real) → V → Real :=
+  fun {V : Type u_1} [inst._@.Coal.Reversible.3668986432._hygCtx._hyg.3 : Fintype V] (C : Coal.Rev V) (f : V → Real)
+    (x : V) =>
+  Finset.sum Finset.univ (fun (y : V) => HMul.hMul (Coal.Rev.q C x y) (HSub.hSub (f x) (f y)))
+
+def Coal.Rev.E.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Reversible.3643295666._hygCtx._hyg.3 : Fintype V],
+  Coal.Rev V → (V → Real) → Real :=
+  fun {V : Type u_1} [inst._@.Coal.Reversible.3643295666._hygCtx._hyg.3 : Fintype V] (C : Coal.Rev V)
+    (f : V → Real) =>
+  Finset.sum Finset.univ (fun (x : V) => HMul.hMul (Coal.Rev.pi C x) (f x))
+
+def Coal.Rev.kemeny.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Reversible.4201513605._hygCtx._hyg.3 : Fintype V],
+  Coal.Rev V → (V → V → Real) → Real :=
+  fun {V : Type u_1} [inst._@.Coal.Reversible.4201513605._hygCtx._hyg.3 : Fintype V] (C : Coal.Rev V)
+    (m : V → V → Real) =>
+  Finset.sum Finset.univ
+    (fun (x : V) =>
+    Finset.sum Finset.univ (fun (z : V) => HMul.hMul (HMul.hMul (Coal.Rev.pi C x) (Coal.Rev.pi C z)) (m x z)))
+
+def Coal.Rev.far.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Reversible.2930361758._hygCtx._hyg.3 : Fintype V],
+  Coal.Rev V → (V → V → Real) → V → Real :=
+  fun {V : Type u_1} [inst._@.Coal.Reversible.2930361758._hygCtx._hyg.3 : Fintype V] (C : Coal.Rev V)
+    (m : V → V → Real) (z : V) =>
+  Coal.Rev.E C (fun (a : V) => m a z)
+
+def Coal.Rev.green.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.OneWalk.3362524510._hygCtx._hyg.3 : Fintype V],
+  Coal.Rev V → (V → V → Real) → V → V → Real :=
+  fun {V : Type u_1} [inst._@.Coal.OneWalk.3362524510._hygCtx._hyg.3 : Fintype V] (C : Coal.Rev V)
+    (m : V → V → Real) (x y : V) =>
+  HSub.hSub (Coal.Rev.far C m y) (m x y)
+
+def Coal.Rev.oneSided.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Reversible.2930361758._hygCtx._hyg.3 : Fintype V],
+  Coal.Rev V → (V → V → Real) → V → Real :=
+  fun {V : Type u_1} [inst._@.Coal.TwoWalks.1106962167._hygCtx._hyg.3 : Fintype V] (C : Coal.Rev V)
+    (M : V → V → Real) (x : V) =>
+  Coal.Rev.E C
+    (fun (right._@.Init.SimpLemmas.4131401626._hygCtx._hyg.88 : V) =>
+    M x right._@.Init.SimpLemmas.4131401626._hygCtx._hyg.88)
+
+def Coal.Rev.meetDensity.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Reversible.2930361758._hygCtx._hyg.3 : Fintype V],
+  Coal.Rev V → (V → V → Real) → V → Real :=
+  fun {V : Type u_1} [inst._@.Coal.TwoWalks.2455228079._hygCtx._hyg.3 : Fintype V] (C : Coal.Rev V)
+    (M : V → V → Real) (x : V) =>
+  HMul.hMul (Coal.Rev.pi C x)
+    (HAdd.hAdd (OfNat.ofNat 1)
+      (HMul.hMul (OfNat.ofNat 2) (Finset.sum Finset.univ (fun (a : V) => HMul.hMul (Coal.Rev.q C x a) (M a x)))))
+
+inductive Coal.Rev.Ladder.{u_1} {V : Type u_1} [inst._@.Coal.AnyTwo.4008118699._hygCtx._hyg.26 : Fintype V]
+  [inst._@.Coal.AnyTwo.4008118699._hygCtx._hyg.29 : DecidableEq V] :
+  Coal.Rev V → Nat → (Nat → Real) → (Nat → V → V → Real) → Prop
+
+inductive Coal.Rev.IsHit.{u_1} {V : Type u_1} [inst._@.Coal.Reversible.2218172269._hygCtx._hyg.12 : Fintype V] :
+  Coal.Rev V → (V → V → Real) → Prop
+
+inductive Coal.Rev.IsMeet.{u_1} {V : Type u_1} [inst._@.Coal.Reversible.2218172269._hygCtx._hyg.12 : Fintype V] :
+  Coal.Rev V → (V → V → Real) → Prop
+
+theorem Coal.mergeTime_le_commuteTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Commute.539320581._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Commute.539320581._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Commute.539320581._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Commute.539320581._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V) (A : Finset V),
+  LE.le (Coal.mergeTime C A)
+    (HMul.hMul
+      (ENNReal.ofReal
+        (HSub.hSub (OfNat.ofNat 1)
+          (HMul.hMul (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3))
+            (Finset.sum Finset.univ (fun (x : V) => HPow.hPow (Coal.Rev.pi C x) (OfNat.ofNat 3))))))
+      (Coal.commuteTime C)) :=
+  _
+
+theorem Coal.mergeTime_lt_commuteTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Commute.2184574901._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Commute.2184574901._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Commute.2184574901._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Commute.2184574901._hygCtx._hyg.12 : DiscreteMeasurableSpace V]
+    [inst._@.Coal.Commute.2184574901._hygCtx._hyg.28 : Nontrivial V] {C : Coal.Rev V},
+  Coal.Rev.Irreducible C → (forall (A : Finset V),
+  LT.lt (Coal.mergeTime C A) (Coal.commuteTime C)) :=
+  _
+
+theorem Coal.commuteTime_le_hitTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Commute.2164830976._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Commute.2164830976._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Commute.2164830976._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V),
+  LE.le (Coal.commuteTime C)
+    (HMul.hMul (OfNat.ofNat 2) (iSup (fun (x : V) => iSup (fun (y : V) => Coal.hitTime C x y)))) :=
+  _
+
+theorem Coal.mergeTime_eq_consensusTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Dual.2244202501._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Dual.2244202501._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Dual.2244202501._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Dual.2244202501._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V),
+  Eq (Coal.mergeTime C Finset.univ) (Coal.consensusTime C id) :=
+  _
+
+theorem Coal.mergeTime_le_univ.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Dual.1748626545._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Dual.1748626545._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Dual.1748626545._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Dual.1748626545._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V) (A : Finset V),
+  LE.le (Coal.mergeTime C A) (Coal.mergeTime C Finset.univ) :=
+  _
+
+theorem Coal.consensusTime_le.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.Commute.1235803514._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Commute.1235803514._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Commute.1235803514._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Commute.1235803514._hygCtx._hyg.12 : DiscreteMeasurableSpace V] {O : Type u_2}
+    [inst._@.Coal.Commute.1235803514._hygCtx._hyg.16 : Fintype O]
+    [inst._@.Coal.Commute.1235803514._hygCtx._hyg.19 : DecidableEq O]
+    [inst._@.Coal.Commute.1235803514._hygCtx._hyg.22 : MeasurableSpace O]
+    [inst._@.Coal.Commute.1235803514._hygCtx._hyg.25 : DiscreteMeasurableSpace O] (C : Coal.Rev V) (ξ : V → O),
+  LE.le (Coal.consensusTime C ξ)
+    (HMul.hMul
+      (ENNReal.ofReal
+        (HSub.hSub (OfNat.ofNat 1)
+          (HMul.hMul (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3))
+            (Finset.sum Finset.univ
+              (fun (o : O) =>
+              HPow.hPow
+                (Finset.sum (Finset.filter (fun (x : V) => Eq (ξ x) o) Finset.univ) (fun (x : V) => Coal.Rev.pi C x))
+                (OfNat.ofNat 3)))))) (Coal.commuteTime C)) :=
+  _
+
+theorem Coal.complete_mergeTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Lower.1691372466._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Lower.1691372466._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Lower.1691372466._hygCtx._hyg.9 : Nontrivial V]
+    [inst._@.Coal.Lower.1691372466._hygCtx._hyg.12 : MeasurableSpace V]
+    [inst._@.Coal.Lower.1691372466._hygCtx._hyg.15 : DiscreteMeasurableSpace V] {A : Finset V},
+  Finset.Nonempty A → Eq (Coal.mergeTime (Coal.complete V) A)
+    (ENNReal.ofReal
+      (HMul.hMul (HSub.hSub (Nat.cast (Fintype.card V)) (OfNat.ofNat 1))
+        (HSub.hSub (OfNat.ofNat 1) (Inv.inv (Nat.cast (Finset.card A)))))) :=
+  _
+
+theorem Coal.complete_maxHit.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Lower.893225161._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Lower.893225161._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Lower.893225161._hygCtx._hyg.9 : Nontrivial V]
+    [inst._@.Coal.Lower.893225161._hygCtx._hyg.12 : MeasurableSpace V]
+    [inst._@.Coal.Lower.893225161._hygCtx._hyg.15 : DiscreteMeasurableSpace V],
+  Eq (iSup (fun (x : V) => iSup (fun (y : V) => Coal.hitTime (Coal.complete V) x y)))
+    (ENNReal.ofReal (HSub.hSub (Nat.cast (Fintype.card V)) (OfNat.ofNat 1))) :=
+  _
+
+theorem Coal.complete_commuteTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Lower.1555357902._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Lower.1555357902._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Lower.1555357902._hygCtx._hyg.9 : Nontrivial V]
+    [inst._@.Coal.Lower.1555357902._hygCtx._hyg.12 : MeasurableSpace V]
+    [inst._@.Coal.Lower.1555357902._hygCtx._hyg.15 : DiscreteMeasurableSpace V],
+  Eq (Coal.commuteTime (Coal.complete V))
+    (HMul.hMul (OfNat.ofNat 2) (ENNReal.ofReal (HSub.hSub (Nat.cast (Fintype.card V)) (OfNat.ofNat 1)))) :=
+  _
+
+theorem Coal.half_le_of_bound :
+  forall {c : Real},
+  (forall (n : Nat) (C : Coal.Rev (Fin (HAdd.hAdd n (OfNat.ofNat 2)))),
+    LE.le (Coal.mergeTime C Finset.univ) (HMul.hMul (ENNReal.ofReal c) (Coal.commuteTime C))) →
+  LE.le (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) c :=
+  _
+
+theorem Coal.one_le_of_bound :
+  forall {c : Real},
+  (forall (n : Nat) (C : Coal.Rev (Fin (HAdd.hAdd n (OfNat.ofNat 2)))),
+    LE.le (Coal.mergeTime C Finset.univ)
+      (HMul.hMul (ENNReal.ofReal c)
+        (iSup
+          (fun (x : Fin (HAdd.hAdd n (OfNat.ofNat 2))) =>
+          iSup (fun (y : Fin (HAdd.hAdd n (OfNat.ofNat 2))) => Coal.hitTime C x y))))) →
+  LE.le (OfNat.ofNat 1) c :=
+  _
+
+theorem Coal.deathBirth_lt.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.Updating.2019832421._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Updating.2019832421._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Updating.2019832421._hygCtx._hyg.10 : MeasurableSpace O]
+    [inst._@.Coal.Updating.2019832421._hygCtx._hyg.13 : Fintype O]
+    [inst._@.Coal.Updating.2019832421._hygCtx._hyg.16 : DecidableEq O]
+    [inst._@.Coal.Updating.2019832421._hygCtx._hyg.19 : DiscreteMeasurableSpace O] {G : SimpleGraph V}
+    [inst._@.Coal.Updating.2019832421._hygCtx._hyg.24 : DecidableRel (SimpleGraph.Adj G)]
+    [inst._@.Coal.Updating.2019832421._hygCtx._hyg.27 : Nontrivial V],
+  SimpleGraph.Connected G → (forall (ξ : V → O),
+  LT.lt (Coal.meanSteps (Coal.deathBirth G) (Coal.Consensus V O) ξ)
+    (ENNReal.ofReal
+      (HAdd.hAdd
+        (HMul.hMul (HDiv.hDiv (OfNat.ofNat 4) (OfNat.ofNat 27)) (HPow.hPow (Nat.cast (Fintype.card V)) (OfNat.ofNat 4)))
+        (HMul.hMul (OfNat.ofNat 3) (HPow.hPow (Nat.cast (Fintype.card V)) (OfNat.ofNat 3)))))) :=
+  _
+
+theorem Coal.birthDeath_lt.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.Updating.197860928._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Updating.197860928._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Updating.197860928._hygCtx._hyg.10 : MeasurableSpace O]
+    [inst._@.Coal.Updating.197860928._hygCtx._hyg.13 : Fintype O]
+    [inst._@.Coal.Updating.197860928._hygCtx._hyg.16 : DecidableEq O]
+    [inst._@.Coal.Updating.197860928._hygCtx._hyg.19 : DiscreteMeasurableSpace O] {G : SimpleGraph V}
+    [inst._@.Coal.Updating.197860928._hygCtx._hyg.24 : DecidableRel (SimpleGraph.Adj G)]
+    [inst._@.Coal.Updating.197860928._hygCtx._hyg.27 : Nontrivial V],
+  SimpleGraph.Connected G → (forall (ξ : V → O),
+  LT.lt (Coal.meanSteps (Coal.birthDeath G) (Coal.Consensus V O) ξ)
+    (ENNReal.ofReal
+      (HMul.hMul (HDiv.hDiv (OfNat.ofNat 9) (OfNat.ofNat 4))
+        (HPow.hPow (Nat.cast (Fintype.card V)) (OfNat.ofNat 4))))) :=
+  _
+
+theorem Coal.birthDeath_lt_quarter.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.Links.3058240431._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Links.3058240431._hygCtx._hyg.6 : DecidableEq V] {O : Type u_2}
+    [inst._@.Coal.Links.3058240431._hygCtx._hyg.10 : MeasurableSpace O]
+    [inst._@.Coal.Links.3058240431._hygCtx._hyg.13 : Fintype O]
+    [inst._@.Coal.Links.3058240431._hygCtx._hyg.16 : DecidableEq O]
+    [inst._@.Coal.Links.3058240431._hygCtx._hyg.19 : DiscreteMeasurableSpace O] {G : SimpleGraph V}
+    [inst._@.Coal.Links.3058240431._hygCtx._hyg.24 : DecidableRel (SimpleGraph.Adj G)]
+    [inst._@.Coal.Links.3058240431._hygCtx._hyg.27 : Nontrivial V],
+  SimpleGraph.Connected G → (forall (ξ : V → O),
+  LT.lt (Coal.meanSteps (Coal.birthDeath G) (Coal.Consensus V O) ξ)
+    (ENNReal.ofReal
+      (HMul.hMul
+        (HAdd.hAdd
+          (HAdd.hAdd (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))
+            (HMul.hMul (OfNat.ofNat 9)
+              (HPow.hPow (Nat.cast (Fintype.card V)) (Neg.neg (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 3))))))
+          (HMul.hMul (OfNat.ofNat 9)
+            (HPow.hPow (Nat.cast (Fintype.card V)) (Neg.neg (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3))))))
+        (HPow.hPow (Nat.cast (Fintype.card V)) (OfNat.ofNat 4))))) :=
+  _
+
+theorem Coal.mergeTime_le.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Theorem.3149713749._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Theorem.3149713749._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Theorem.3149713749._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Theorem.3149713749._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V) (A : Finset V),
+  LE.le (Coal.mergeTime C A) (HMul.hMul (OfNat.ofNat 50) (Coal.kemenyTime C)) :=
+  _
+
+theorem Coal.mean_mergeTime_le.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.TwoWalks.1496325531._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.TwoWalks.1496325531._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.TwoWalks.1496325531._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.TwoWalks.1496325531._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V),
+  LE.le
+    (Finset.sum Finset.univ
+      (fun (x : V) =>
+      HMul.hMul (ENNReal.ofReal (Coal.Rev.pi C x))
+        (Finset.sum Finset.univ
+          (fun (y : V) =>
+          HMul.hMul (ENNReal.ofReal (Coal.Rev.pi C y)) (Coal.mergeTime C (Insert.insert x (Singleton.singleton y)))))))
+    (HDiv.hDiv (Coal.kemenyTime C) (OfNat.ofNat 2)) :=
+  _
+
+theorem Coal.oneSided_mergeTime_le.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.TwoWalks.322990507._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.TwoWalks.322990507._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.TwoWalks.322990507._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.TwoWalks.322990507._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V) (x : V),
+  LE.le
+    (Finset.sum Finset.univ
+      (fun (y : V) =>
+      HMul.hMul (ENNReal.ofReal (Coal.Rev.pi C y)) (Coal.mergeTime C (Insert.insert x (Singleton.singleton y)))))
+    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 2)) (Coal.kemenyTime C)) :=
+  _
+
+theorem Coal.mergeTime_pair_le.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.TwoWalks.3564057485._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.TwoWalks.3564057485._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.TwoWalks.3564057485._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.TwoWalks.3564057485._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V) (x y : V),
+  LE.le (Coal.mergeTime C (Insert.insert x (Singleton.singleton y))) (HMul.hMul (OfNat.ofNat 3) (Coal.kemenyTime C)) :=
+  _
+
+theorem Coal.mergeTime_triangle.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.TwoWalks.4169565255._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.TwoWalks.4169565255._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.TwoWalks.4169565255._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.TwoWalks.4169565255._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V) (x y z : V),
+  LE.le (Coal.mergeTime C (Insert.insert x (Singleton.singleton y)))
+    (HAdd.hAdd (Coal.mergeTime C (Insert.insert x (Singleton.singleton z)))
+      (Coal.mergeTime C (Insert.insert z (Singleton.singleton y)))) :=
+  _
+
+theorem Coal.meanHit_walk.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Finite.3672622477._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Finite.3672622477._hygCtx._hyg.6 : DecidableEq V] {C : Coal.Rev V}
+    [inst._@.Coal.Finite.3672622477._hygCtx._hyg.11 : MeasurableSpace V]
+    [inst._@.Coal.Finite.3672622477._hygCtx._hyg.14 : DiscreteMeasurableSpace V],
+  Coal.Rev.Irreducible C → (forall {m : V → V → Real},
+  Coal.Rev.IsHit C m → (forall (x z : V),
+  Eq (Coal.meanHit (Coal.walkRate C) (Singleton.singleton z) x) (ENNReal.ofReal (m x z)))) :=
+  _
+
+theorem Coal.commuteTime_lt_top.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Commute.2383804978._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Commute.2383804978._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Commute.2383804978._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Commute.2383804978._hygCtx._hyg.12 : DiscreteMeasurableSpace V] {C : Coal.Rev V},
+  Coal.Rev.Irreducible C → LT.lt (Coal.commuteTime C) Top.top :=
+  _
+
+theorem Coal.kemenyTime_lt_top.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Finite.3757536958._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Finite.3757536958._hygCtx._hyg.6 : DecidableEq V] {C : Coal.Rev V}
+    [inst._@.Coal.Finite.3757536958._hygCtx._hyg.11 : MeasurableSpace V]
+    [inst._@.Coal.Finite.3757536958._hygCtx._hyg.14 : DiscreteMeasurableSpace V],
+  Coal.Rev.Irreducible C → LT.lt (Coal.kemenyTime C) Top.top :=
+  _
+
+theorem Coal.mergeTime_lt_top.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Finite.1558699482._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Finite.1558699482._hygCtx._hyg.6 : DecidableEq V] {C : Coal.Rev V}
+    [inst._@.Coal.Finite.1558699482._hygCtx._hyg.11 : MeasurableSpace V]
+    [inst._@.Coal.Finite.1558699482._hygCtx._hyg.14 : DiscreteMeasurableSpace V],
+  Coal.Rev.Irreducible C → (forall (A : Finset V),
+  LT.lt (Coal.mergeTime C A) Top.top) :=
+  _
+
+theorem Coal.irreducible_of_kemeny.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.TwoWalks.1498896384._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.TwoWalks.1498896384._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.TwoWalks.1498896384._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.TwoWalks.1498896384._hygCtx._hyg.12 : DiscreteMeasurableSpace V] {C : Coal.Rev V},
+  Ne (Coal.kemenyTime C) Top.top → Coal.Rev.Irreducible C :=
+  _
+
+theorem Coal.kemenyTime_eq.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Finite.2169655047._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Finite.2169655047._hygCtx._hyg.6 : DecidableEq V] {C : Coal.Rev V}
+    [inst._@.Coal.Finite.2169655047._hygCtx._hyg.11 : MeasurableSpace V]
+    [inst._@.Coal.Finite.2169655047._hygCtx._hyg.14 : DiscreteMeasurableSpace V],
+  Coal.Rev.Irreducible C → (forall (x : V),
+  Eq (Coal.kemenyTime C)
+    (Finset.sum Finset.univ
+      (fun (z : V) =>
+      HMul.hMul (ENNReal.ofReal (Coal.Rev.pi C z)) (Coal.meanHit (Coal.walkRate C) (Singleton.singleton z) x)))) :=
+  _
+
+theorem Coal.meanHit_eq_unif.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Steps.790305705._hygCtx._hyg.3 : MeasurableSpace S]
+    [inst._@.Coal.Steps.790305705._hygCtx._hyg.6 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Steps.790305705._hygCtx._hyg.9 : Countable S] {rate : S → MeasureTheory.Measure S} {A : Set S}
+    {δ : ENNReal} [inst._@.Coal.Steps.790305705._hygCtx._hyg.26 : Finite S],
+  Ne δ (OfNat.ofNat 0) → Ne δ Top.top → (forall (s : S),
+    LE.le (HMul.hMul δ (DFunLike.coe (rate s) Set.univ)) (OfNat.ofNat 1)) →
+  (forall (s : S),
+  Eq (Coal.meanHit rate A s) (HMul.hMul δ (Coal.meanSteps (Coal.unif δ rate) A s))) :=
+  _
+
+theorem Coal.aemeasurable_hit.{u_1} :
+  forall {S : Type u_1} [inst._@.Coal.Process.4271443885._hygCtx._hyg.3 : MeasurableSpace S]
+    {rate : S → MeasureTheory.Measure S} [inst._@.Coal.Process.4271443885._hygCtx._hyg.31 : DiscreteMeasurableSpace S]
+    [inst._@.Coal.Process.4271443885._hygCtx._hyg.34 : Countable S],
+  (forall (s : S), Ne (DFunLike.coe (rate s) Set.univ) Top.top) → (forall (A : Set S) (s₀ : S),
+  AEMeasurable (Coal.hit rate A) (Coal.ctmc rate s₀)) :=
+  _
+
+theorem Coal.Rev.coalescence_le.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Main.3218347080._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Main.3218347080._hygCtx._hyg.6 : DecidableEq V] {C : Coal.Rev V} {m : V → V → Real},
+  Coal.Rev.IsHit C m → (forall {τ : Finset V → Real},
+  Coal.Rev.SubCoal C τ → (forall (A : Finset V),
+  LE.le (τ A) (HMul.hMul (OfNat.ofNat 50) (Coal.Rev.kemeny C m)))) :=
+  _
+
+theorem Coal.sum_meetTime_le.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.FirstMeeting.367901714._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.FirstMeeting.367901714._hygCtx._hyg.6 : DecidableEq V] {ι : Type u_2}
+    [inst._@.Coal.FirstMeeting.367901714._hygCtx._hyg.10 : Fintype ι]
+    [inst._@.Coal.FirstMeeting.367901714._hygCtx._hyg.13 : DecidableEq ι]
+    [inst._@.Coal.FirstMeeting.367901714._hygCtx._hyg.16 : MeasurableSpace V]
+    [inst._@.Coal.FirstMeeting.367901714._hygCtx._hyg.19 : DiscreteMeasurableSpace V] (C : Coal.Rev V),
+  LE.le (OfNat.ofNat 2) (Fintype.card ι) → LE.le
+    (Finset.sum Finset.univ
+      (fun (x : ι → V) =>
+      HMul.hMul (ENNReal.ofReal (Finset.prod Finset.univ (fun (i : ι) => Coal.Rev.pi C (x i)))) (Coal.meetTime C x)))
+    (HDiv.hDiv (Coal.kemenyTime C)
+      (Nat.cast (HMul.hMul (Fintype.card ι) (HSub.hSub (Fintype.card ι) (OfNat.ofNat 1))))) :=
+  _
+
+theorem Coal.oneSided_meetTime_le.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Meeting.109526449._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Meeting.109526449._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Meeting.109526449._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Meeting.109526449._hygCtx._hyg.12 : DiscreteMeasurableSpace V] {C : Coal.Rev V}
+    [inst._@.Coal.Meeting.109526449._hygCtx._hyg.17 : Nontrivial V],
+  Coal.Rev.Irreducible C → (forall (a : V),
+  And
+    (LE.le
+      (Finset.sum Finset.univ
+        (fun (y : V) =>
+        HMul.hMul (ENNReal.ofReal (Coal.Rev.pi C y))
+          (Coal.meetTime C (Matrix.vecCons a (Matrix.vecCons y Matrix.vecEmpty)))))
+      (HAdd.hAdd (HDiv.hDiv (Coal.kemenyTime C) (OfNat.ofNat 2))
+        (ENNReal.ofReal
+          (HMul.hMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))
+            (Finset.sum Finset.univ
+              (fun (y : V) =>
+              HMul.hMul (Coal.Rev.pi C y)
+                (Finset.sum Finset.univ
+                  (fun (x : V) =>
+                  HMul.hMul (Coal.Rev.pi C x)
+                    (abs
+                      (HSub.hSub (ENNReal.toReal (Coal.hitTime C x a)) (ENNReal.toReal (Coal.hitTime C y a))))))))))))
+    (LT.lt
+      (HAdd.hAdd (HDiv.hDiv (Coal.kemenyTime C) (OfNat.ofNat 2))
+        (ENNReal.ofReal
+          (HMul.hMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))
+            (Finset.sum Finset.univ
+              (fun (y : V) =>
+              HMul.hMul (Coal.Rev.pi C y)
+                (Finset.sum Finset.univ
+                  (fun (x : V) =>
+                  HMul.hMul (Coal.Rev.pi C x)
+                    (abs (HSub.hSub (ENNReal.toReal (Coal.hitTime C x a)) (ENNReal.toReal (Coal.hitTime C y a)))))))))))
+      (Coal.kemenyTime C))) :=
+  _
+
+theorem Coal.sum_oneSided_meetTime_le.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Meeting.832981171._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Meeting.832981171._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Meeting.832981171._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Meeting.832981171._hygCtx._hyg.12 : DiscreteMeasurableSpace V] {C : Coal.Rev V},
+  Coal.Rev.Irreducible C → (forall {μ : V → Real},
+  (forall (x : V), LE.le (OfNat.ofNat 0) (μ x)) → Eq (Finset.sum Finset.univ (fun (x : V) => μ x))
+      (OfNat.ofNat 1) →
+  (forall {t : Real},
+  (forall (z : V),
+    LE.le (Neg.neg t)
+      (Finset.sum Finset.univ
+        (fun (x : V) =>
+        HMul.hMul (μ x)
+          (HSub.hSub
+            (Finset.sum Finset.univ (fun (y : V) => HMul.hMul (Coal.Rev.pi C y) (ENNReal.toReal (Coal.hitTime C y z))))
+            (ENNReal.toReal (Coal.hitTime C x z)))))) →
+  LE.le
+    (Finset.sum Finset.univ
+      (fun (x : V) =>
+      HMul.hMul (ENNReal.ofReal (μ x))
+        (Finset.sum Finset.univ
+          (fun (y : V) =>
+          HMul.hMul (ENNReal.ofReal (Coal.Rev.pi C y))
+            (Coal.meetTime C (Matrix.vecCons x (Matrix.vecCons y Matrix.vecEmpty)))))))
+    (HDiv.hDiv (HAdd.hAdd (Coal.kemenyTime C) (ENNReal.ofReal t)) (OfNat.ofNat 2)))) :=
+  _
+
+theorem Coal.meetTime_pair_le.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Meeting.3934778474._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Meeting.3934778474._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Meeting.3934778474._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Meeting.3934778474._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V) (x y : V),
+  LE.le (Coal.meetTime C (Matrix.vecCons x (Matrix.vecCons y Matrix.vecEmpty)))
+    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 2)) (Coal.kemenyTime C)) :=
+  _
+
+theorem Coal.mergeTime_pair.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Meeting.1993836207._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Meeting.1993836207._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Meeting.1993836207._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Meeting.1993836207._hygCtx._hyg.12 : DiscreteMeasurableSpace V] {C : Coal.Rev V},
+  Coal.Rev.Irreducible C → (forall (x y : V),
+  Eq (Coal.mergeTime C (Insert.insert x (Singleton.singleton y)))
+    (Coal.meetTime C (Matrix.vecCons x (Matrix.vecCons y Matrix.vecEmpty)))) :=
+  _
+
+theorem Coal.oneSided_mergeTime_lt.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.OneWalk.1214253198._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.OneWalk.1214253198._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.OneWalk.1214253198._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.OneWalk.1214253198._hygCtx._hyg.12 : DiscreteMeasurableSpace V]
+    [inst._@.Coal.OneWalk.1214253198._hygCtx._hyg.15 : Nontrivial V] (C : Coal.Rev V),
+  Ne (Coal.kemenyTime C) Top.top → (forall (x : V),
+  LT.lt
+    (Finset.sum Finset.univ
+      (fun (y : V) =>
+      HMul.hMul (ENNReal.ofReal (Coal.Rev.pi C y)) (Coal.mergeTime C (Insert.insert x (Singleton.singleton y)))))
+    (Coal.kemenyTime C)) :=
+  _
+
+theorem Coal.oneSided_mergeTime_le_half_add.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.OneWalk.659097899._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.OneWalk.659097899._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.OneWalk.659097899._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.OneWalk.659097899._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V),
+  Coal.Rev.Irreducible C → (forall (x : V),
+  LE.le
+    (Finset.sum Finset.univ
+      (fun (y : V) =>
+      HMul.hMul (ENNReal.ofReal (Coal.Rev.pi C y)) (Coal.mergeTime C (Insert.insert x (Singleton.singleton y)))))
+    (HAdd.hAdd (HDiv.hDiv (Coal.kemenyTime C) (OfNat.ofNat 2))
+      (ENNReal.ofReal
+        (HMul.hMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))
+          (Finset.sum Finset.univ
+            (fun (y : V) =>
+            HMul.hMul (Coal.Rev.pi C y)
+              (Finset.sum Finset.univ
+                (fun (z : V) =>
+                HMul.hMul (Coal.Rev.pi C z)
+                  (abs
+                    (HSub.hSub (ENNReal.toReal (Coal.hitTime C z x)) (ENNReal.toReal (Coal.hitTime C y x)))))))))))) :=
+  _
+
+theorem Coal.mergeTime_pair_le_half.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Spectral.1525148195._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Spectral.1525148195._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.Spectral.1525148195._hygCtx._hyg.9 : MeasurableSpace V]
+    [inst._@.Coal.Spectral.1525148195._hygCtx._hyg.12 : DiscreteMeasurableSpace V] (C : Coal.Rev V) (x y : V),
+  LE.le (Coal.mergeTime C (Insert.insert x (Singleton.singleton y)))
+    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 2)) (Coal.kemenyTime C)) :=
+  _
+
+theorem Coal.Rev.IsHit.exists_ladder.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.Spectral.1657065790._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.Spectral.1657065790._hygCtx._hyg.6 : DecidableEq V] {C : Coal.Rev V} {m : V → V → Real},
+  Coal.Rev.IsHit C m → Exists
+    (fun (N : Nat) =>
+    Exists
+      (fun (r : Nat → Real) =>
+      Exists
+        (fun (μ : Nat → V → V → Real) =>
+        And (Coal.Rev.Ladder C N r μ)
+          (Eq (Finset.sum (Finset.range N) (fun (j : Nat) => HDiv.hDiv (OfNat.ofNat 1) (r j)))
+            (Coal.Rev.kemeny C m))))) :=
+  _
+
+theorem Coal.Rev.IsMeet.E_density_far.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.OneWalk.707645319._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.OneWalk.707645319._hygCtx._hyg.6 : DecidableEq V] {C : Coal.Rev V} {m M : V → V → Real},
+  Coal.Rev.IsMeet C M → Coal.Rev.IsHit C m → Eq
+    (Coal.Rev.E C (fun (x : V) => HMul.hMul (Coal.Rev.meetDensity C M x) (Coal.Rev.far C m x)))
+    (HMul.hMul (OfNat.ofNat 2) (Coal.Rev.E C (Coal.Rev.oneSided C M))) :=
+  _
+
+theorem Coal.inv_le_of_meet_bound.{u_2} :
+  forall {ι : Type u_2} [inst._@.Coal.BestPossible.3684738284._hygCtx._hyg.10 : Fintype ι]
+    [inst._@.Coal.BestPossible.3684738284._hygCtx._hyg.13 : DecidableEq ι],
+  LE.le (OfNat.ofNat 2) (Fintype.card ι) → (forall {c : Real},
+  (forall (n : Nat) (C : Coal.Rev (Fin (HAdd.hAdd n (OfNat.ofNat 2)))),
+    LE.le
+      (Finset.sum Finset.univ
+        (fun (x : ι → Fin (HAdd.hAdd n (OfNat.ofNat 2))) =>
+        HMul.hMul (ENNReal.ofReal (Finset.prod Finset.univ (fun (i : ι) => Coal.Rev.pi C (x i)))) (Coal.meetTime C x)))
+      (HMul.hMul (ENNReal.ofReal c) (Coal.kemenyTime C))) →
+  LE.le
+    (HDiv.hDiv (OfNat.ofNat 1)
+      (HMul.hMul (Nat.cast (Fintype.card ι)) (HSub.hSub (Nat.cast (Fintype.card ι)) (OfNat.ofNat 1)))) c) :=
+  _
+
+theorem Coal.one_le_of_oneSided_bound :
+  forall {c : Real},
+  (forall (C : Coal.Rev (Fin (OfNat.ofNat 2))) (a : Fin (OfNat.ofNat 2)),
+    LE.le
+      (Finset.sum Finset.univ
+        (fun (y : Fin (OfNat.ofNat 2)) =>
+        HMul.hMul (ENNReal.ofReal (Coal.Rev.pi C y))
+          (Coal.meetTime C (Matrix.vecCons a (Matrix.vecCons y Matrix.vecEmpty)))))
+      (HMul.hMul (ENNReal.ofReal c) (Coal.kemenyTime C))) →
+  LE.le (OfNat.ofNat 1) c :=
+  _
+
+theorem Coal.one_le_of_pair_bound :
+  forall {c : Real},
+  (forall (C : Coal.Rev (Fin (OfNat.ofNat 2))) (x y : Fin (OfNat.ofNat 2)),
+    LE.le (Coal.meetTime C (Matrix.vecCons x (Matrix.vecCons y Matrix.vecEmpty)))
+      (HMul.hMul (ENNReal.ofReal c) (Coal.kemenyTime C))) →
+  LE.le (OfNat.ofNat 1) c :=
+  _
+
+theorem Coal.twoStates_oneSided :
+  forall {p : Real} {h0 : LT.lt (OfNat.ofNat 0) p} {h1 : LT.lt p (OfNat.ofNat 1)},
+  Eq
+    (Finset.sum Finset.univ
+      (fun (y : Fin (OfNat.ofNat 2)) =>
+      HMul.hMul (ENNReal.ofReal (Coal.Rev.pi (Coal.twoStates p _ _) y))
+        (Coal.meetTime (Coal.twoStates p _ _) (Matrix.vecCons (OfNat.ofNat 0) (Matrix.vecCons y Matrix.vecEmpty)))))
+    (HMul.hMul (ENNReal.ofReal p) (Coal.kemenyTime (Coal.twoStates p _ _))) :=
+  _
+
+theorem Coal.twoStates_meetTime :
+  forall {p : Real} {h0 : LT.lt (OfNat.ofNat 0) p} {h1 : LT.lt p (OfNat.ofNat 1)},
+  Eq
+    (Coal.meetTime (Coal.twoStates p _ _)
+      (Matrix.vecCons (OfNat.ofNat 0) (Matrix.vecCons (OfNat.ofNat 1) Matrix.vecEmpty))) (OfNat.ofNat 1) :=
+  _
+
+theorem Coal.twoStates_kemenyTime :
+  forall {p : Real} {h0 : LT.lt (OfNat.ofNat 0) p} {h1 : LT.lt p (OfNat.ofNat 1)},
+  Eq (Coal.kemenyTime (Coal.twoStates p _ _)) (OfNat.ofNat 1) :=
+  _
+
+theorem Coal.complete_sum_meetTime.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.BestPossible.3077825209._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.BestPossible.3077825209._hygCtx._hyg.6 : DecidableEq V] {ι : Type u_2}
+    [inst._@.Coal.BestPossible.3077825209._hygCtx._hyg.10 : Fintype ι]
+    [inst._@.Coal.BestPossible.3077825209._hygCtx._hyg.13 : DecidableEq ι]
+    [inst._@.Coal.BestPossible.3077825209._hygCtx._hyg.16 : MeasurableSpace V]
+    [inst._@.Coal.BestPossible.3077825209._hygCtx._hyg.19 : DiscreteMeasurableSpace V]
+    [inst._@.Coal.BestPossible.3077825209._hygCtx._hyg.22 : Nontrivial V],
+  LE.le (OfNat.ofNat 2) (Fintype.card ι) → Eq
+    (Finset.sum Finset.univ
+      (fun (x : ι → V) =>
+      HMul.hMul (ENNReal.ofReal (Finset.prod Finset.univ (fun (i : ι) => Coal.Rev.pi (Coal.complete V) (x i))))
+        (Coal.meetTime (Coal.complete V) x)))
+    (ENNReal.ofReal
+      (HMul.hMul
+        (HDiv.hDiv (Nat.cast (Nat.descFactorial (Fintype.card V) (Fintype.card ι)))
+          (HPow.hPow (Nat.cast (Fintype.card V)) (Fintype.card ι)))
+        (HDiv.hDiv (HSub.hSub (Nat.cast (Fintype.card V)) (OfNat.ofNat 1))
+          (HMul.hMul (Nat.cast (Fintype.card ι)) (HSub.hSub (Nat.cast (Fintype.card ι)) (OfNat.ofNat 1)))))) :=
+  _
+
+theorem Coal.complete_meetTime.{u_1 u_2} :
+  forall {V : Type u_1} [inst._@.Coal.BestPossible.2524990850._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.BestPossible.2524990850._hygCtx._hyg.6 : DecidableEq V] {ι : Type u_2}
+    [inst._@.Coal.BestPossible.2524990850._hygCtx._hyg.10 : Fintype ι]
+    [inst._@.Coal.BestPossible.2524990850._hygCtx._hyg.13 : DecidableEq ι]
+    [inst._@.Coal.BestPossible.2524990850._hygCtx._hyg.16 : MeasurableSpace V]
+    [inst._@.Coal.BestPossible.2524990850._hygCtx._hyg.19 : DiscreteMeasurableSpace V]
+    [inst._@.Coal.BestPossible.2524990850._hygCtx._hyg.22 : Nontrivial V],
+  LE.le (OfNat.ofNat 2) (Fintype.card ι) → (forall {x : ι → V},
+  Function.Injective x → Eq (Coal.meetTime (Coal.complete V) x)
+    (ENNReal.ofReal
+      (HDiv.hDiv (HSub.hSub (Nat.cast (Fintype.card V)) (OfNat.ofNat 1))
+        (HMul.hMul (Nat.cast (Fintype.card ι)) (HSub.hSub (Nat.cast (Fintype.card ι)) (OfNat.ofNat 1)))))) :=
+  _
+
+theorem Coal.complete_kemenyTime.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.BestPossible.3234314894._hygCtx._hyg.3 : Fintype V]
+    [inst._@.Coal.BestPossible.3234314894._hygCtx._hyg.6 : DecidableEq V]
+    [inst._@.Coal.BestPossible.3234314894._hygCtx._hyg.16 : MeasurableSpace V]
+    [inst._@.Coal.BestPossible.3234314894._hygCtx._hyg.19 : DiscreteMeasurableSpace V]
+    [inst._@.Coal.BestPossible.3234314894._hygCtx._hyg.22 : Nontrivial V],
+  Eq (Coal.kemenyTime (Coal.complete V))
+    (ENNReal.ofReal
+      (HDiv.hDiv (HPow.hPow (HSub.hSub (Nat.cast (Fintype.card V)) (OfNat.ofNat 1)) (OfNat.ofNat 2))
+        (Nat.cast (Fintype.card V)))) :=
+  _
+
+theorem MicchelliWilloughby.micchelli_willoughby.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.MicchelliWilloughby.1749104637._hygCtx._hyg.6 : Fintype V]
+    [inst._@.Coal.MicchelliWilloughby.1749104637._hygCtx._hyg.9 : DecidableEq V] {A : Matrix V V Real},
+  Matrix.IsSymm A → (forall (x z : V), LE.le (OfNat.ofNat 0) (A x z)) → (forall {θ :
+      Fin (Fintype.card V) → Real},
+  Monotone θ → Eq (Matrix.charpoly A)
+      (Finset.prod Finset.univ
+        (fun (i : Fin (Fintype.card V)) => HSub.hSub Polynomial.X (DFunLike.coe Polynomial.C (θ i)))) →
+  (forall (k : Nat) (hk : LE.le k (Fintype.card V)) (x y : V),
+  LE.le (OfNat.ofNat 0)
+    (List.prod (List.ofFn (fun (i : Fin k) => HSub.hSub A (HSMul.hSMul (θ (Fin.castLE _ i)) (OfNat.ofNat 1)))) x
+      y))) :=
+  _
+
+theorem MicchelliWilloughby.nonneg.{u_1} :
+  forall {V : Type u_1} [inst._@.Coal.MicchelliWilloughby.1338264996._hygCtx._hyg.6 : Fintype V]
+    [inst._@.Coal.MicchelliWilloughby.1338264996._hygCtx._hyg.9 : DecidableEq V] {A : Matrix V V Real},
+  Matrix.IsHermitian A → (forall (x y : V), Ne x y → LE.le (OfNat.ofNat 0) (A x y)) → (forall {θ : Nat → Real},
+  (forall (i j : Nat), LE.le i j → LT.lt j (Fintype.card V) → LE.le (θ i) (θ j)) → Eq (Matrix.charpoly A)
+      (Finset.prod (Finset.range (Fintype.card V))
+        (fun (i : Nat) => HSub.hSub Polynomial.X (DFunLike.coe Polynomial.C (θ i)))) →
+  (forall {k : Nat},
+  LE.le k (Fintype.card V) → (forall (x y : V),
+  LE.le (OfNat.ofNat 0)
+    (DFunLike.coe (Polynomial.aeval A)
+      (Finset.prod (Finset.range k) (fun (i : Nat) => HSub.hSub Polynomial.X (DFunLike.coe Polynomial.C (θ i)))) x
+      y)))) :=
+  _
+
+theorem MicchelliWilloughby.interlace :
+  forall {n : Nat} {A : Matrix (Fin (HAdd.hAdd n (OfNat.ofNat 1))) (Fin (HAdd.hAdd n (OfNat.ofNat 1))) Real},
+  Matrix.IsHermitian A → (forall (v : Fin (HAdd.hAdd n (OfNat.ofNat 1))) {θ ν : Nat → Real}
+    {a : Fin (HAdd.hAdd n (OfNat.ofNat 1)) → Fin (HAdd.hAdd n (OfNat.ofNat 1)) → Real}
+    {b : Fin n → Fin n → Real},
+  (forall (i j : Nat), LE.le i j → LT.lt j (HAdd.hAdd n (OfNat.ofNat 1)) → LE.le (θ i) (θ j)) → (forall (i j :
+        Nat),
+    LE.le i j → LT.lt j n → LE.le (ν i) (ν j)) →
+  (forall (i : Fin (HAdd.hAdd n (OfNat.ofNat 1))), Eq (Matrix.mulVec A (a i)) (HSMul.hSMul (θ (Fin.val i)) (a i))) →
+  (forall (i : Fin n), Eq (Matrix.mulVec (MicchelliWilloughby.rest A v) (b i)) (HSMul.hSMul (ν (Fin.val i)) (b i))) →
+  (forall (i j : Fin (HAdd.hAdd n (OfNat.ofNat 1))),
+    Eq (dotProduct (a i) (a j)) (ite (Eq i j) (OfNat.ofNat 1) (OfNat.ofNat 0))) →
+  (forall (x y : Fin (HAdd.hAdd n (OfNat.ofNat 1)) → Real),
+    Eq (dotProduct x y)
+      (Finset.sum Finset.univ
+        (fun (i : Fin (HAdd.hAdd n (OfNat.ofNat 1))) => HMul.hMul (dotProduct (a i) x) (dotProduct (a i) y)))) →
+  (forall (x y : Fin n → Real),
+    Eq (dotProduct x y)
+      (Finset.sum Finset.univ (fun (i : Fin n) => HMul.hMul (dotProduct (b i) x) (dotProduct (b i) y)))) →
+  (forall {i : Nat},
+  LT.lt i n → LE.le (ν i) (θ (HAdd.hAdd i (OfNat.ofNat 1))))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
