@@ -1,4 +1,6 @@
-import Coal.Compare
+module
+
+public import Coal.Compare
 
 /-!
 The walkers are split into groups `g i = 0, 1, 2, …`; group `0` is a single walker, the leader.
@@ -6,6 +8,8 @@ Time is split into intervals.  In interval `j` the walkers of group `j` hunt all
 groups.  The intervals come in the order `J, J - 1, …, 0`, so that a group has done its hunting
 before it is hunted itself.
 -/
+
+@[expose] public section
 
 open Finset Function
 

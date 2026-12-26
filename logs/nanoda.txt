@@ -1,1 +1,10 @@
-Checked 54813 declarations with no errors
+All 55 theorems of `scripts/theorems.txt` in nanoda, a second proof checker written in Rust (the version that comes
+with Lean 4.37.0-rc1), 26 December 2026.  The 55 theorems and everything they rest on, down to Lean's own library,
+were exported from `Solution` with `leanexport` and checked again from the start:
+
+Checked 54826 declarations with no errors
+
+It allowed the axioms propext, Quot.sound and Classical.choice.  As a control the same file was checked with
+Classical.choice left out of that list, and was refused:
+
+Error: export file declares unpermitted axiom "Classical.choice"

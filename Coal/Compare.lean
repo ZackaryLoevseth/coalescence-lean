@@ -1,10 +1,14 @@
-import Coal.Target
+module
+
+public import Coal.Target
 
 /-!
 Merging walkers.  The state is the set of occupied places; at rate `q v y` the walker at `v` moves to
 `y` and merges with the walker there, if there is one.  The probability that more than one walker is
 left is at most the sum of the survival probabilities of hunted independent walkers.
 -/
+
+@[expose] public section
 
 open Finset Function
 

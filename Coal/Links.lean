@@ -1,9 +1,13 @@
-import Coal.Updating
+module
+
+public import Coal.Updating
 
 /-!
 Birth-death updating on large graphs: on a connected graph with `N` vertices the mean number of steps
 until one type is left is less than `(1 / 4 + 9 * N ^ (-1 / 3) + 9 * N ^ (-2 / 3)) * N ^ 4`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal

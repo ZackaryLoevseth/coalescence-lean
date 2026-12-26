@@ -1,4 +1,6 @@
-import Coal.TwoWalks
+module
+
+public import Coal.TwoWalks
 
 /-!
 **A walk from any place and an independent walk from the reversible law meet within Kemeny's
@@ -6,6 +8,8 @@ constant**, in the mean.  (`Coal.BestPossible` shows that the constant `1` can't
 the first walk starts from a law `μ` instead of a place, there is a bound in terms of the smallest
 value of the function `γ` with `L γ = μ / π - 1` and mean `0`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal

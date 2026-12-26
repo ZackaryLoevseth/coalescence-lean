@@ -1,8 +1,12 @@
-import Coal.FirstMeeting
+module
+
+public import Coal.FirstMeeting
 
 /-!
 **Two independent walks from any two places meet within `3 / 2` of Kemeny's constant**, in the mean.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal

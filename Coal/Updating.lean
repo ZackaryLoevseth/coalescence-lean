@@ -1,9 +1,13 @@
-import Coal.Graph
+module
+
+public import Coal.Graph
 
 /-!
 Voter models on graphs: the two rules, and the bounds for the mean number of steps until one type is
 left.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal
@@ -11,22 +15,6 @@ open scoped ENNReal
 namespace Coal
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {O : Type*} [MeasurableSpace O]
-
-/-! ### Statement -/
-
-/-- **One step of death-birth updating**: a uniformly random vertex `v` takes the type of a uniformly
-random neighbour `y`. -/
-noncomputable def deathBirth (G : SimpleGraph V) [DecidableRel G.Adj] (ξ : V → O) :
-    Measure (V → O) :=
-  ∑ v, ∑ y ∈ G.neighborFinset v, ((Fintype.card V : ℝ≥0∞)⁻¹ * (G.degree v : ℝ≥0∞)⁻¹) •
-    Measure.dirac (update ξ v (ξ y))
-
-/-- **One step of birth-death updating**: a uniformly random vertex `y` gives its type to a uniformly
-random neighbour `v`. -/
-noncomputable def birthDeath (G : SimpleGraph V) [DecidableRel G.Adj] (ξ : V → O) :
-    Measure (V → O) :=
-  ∑ y, ∑ v ∈ G.neighborFinset y, ((Fintype.card V : ℝ≥0∞)⁻¹ * (G.degree y : ℝ≥0∞)⁻¹) •
-    Measure.dirac (update ξ v (ξ y))
 
 /-! ### From a reversible chain to steps -/
 

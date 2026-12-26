@@ -1,5 +1,7 @@
-import Coal.Lower
-import Coal.Meeting
+module
+
+public import Coal.Lower
+public import Coal.Meeting
 
 /-!
 **The constants in the bounds for first meetings.**
@@ -9,6 +11,8 @@ import Coal.Meeting
 * On the complete graph with `n` vertices the two sides of Proposition 4.2 become equal as `n`
   grows, for every number of walks.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function Filter Topology
 open scoped ENNReal
@@ -102,9 +106,9 @@ theorem twoStates_oneSided : ∑ y, ENNReal.ofReal ((twoStates p h0 h1).pi y) *
 end TwoStates
 
 /-- **The constant `1` in Proposition 4.3 is best possible**: if a walk from any place and a walk
-from the reversible law meet within `c` times Kemeny's constant, in the mean and for all reversible
-chains with two states, then `c ≥ 1`. -/
-theorem one_le_of_oneSided_bound {c : ℝ} (hc : ∀ (C : Rev (Fin 2)) (a : Fin 2),
+from the reversible law meet within `c` times Kemeny's constant, in the mean and for all irreducible
+reversible chains with two states, then `c ≥ 1`. -/
+theorem one_le_of_oneSided_bound {c : ℝ} (hc : ∀ C : Rev (Fin 2), C.Irreducible → ∀ a,
     ∑ y, ENNReal.ofReal (C.pi y) * meetTime C ![a, y] ≤ ENNReal.ofReal c * kemenyTime C) :
     1 ≤ c := by
   have h1 : ∀ n : ℕ, 1 - ((n : ℝ) + 2)⁻¹ ≤ c := by
@@ -112,7 +116,8 @@ theorem one_le_of_oneSided_bound {c : ℝ} (hc : ∀ (C : Rev (Fin 2)) (a : Fin 
     have hn : (1 : ℝ) < (n : ℝ) + 2 := by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
     have h2 : ((n : ℝ) + 2)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hn
     have h3 : (0 : ℝ) < ((n : ℝ) + 2)⁻¹ := inv_pos.2 (by linarith)
-    have h4 := hc (twoStates (1 - ((n : ℝ) + 2)⁻¹) (by linarith) (by linarith)) 0
+    have h4 := hc (twoStates (1 - ((n : ℝ) + 2)⁻¹) (by linarith) (by linarith))
+      twoStates_irreducible 0
     rw [twoStates_oneSided, twoStates_kemenyTime, mul_one, mul_one] at h4
     by_contra h
     exact absurd h4 (not_le.2 ((ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 (not_le.1 h)))
@@ -123,9 +128,9 @@ theorem one_le_of_oneSided_bound {c : ℝ} (hc : ∀ (C : Rev (Fin 2)) (a : Fin 
   linarith
 
 /-- The constant in Proposition 4.4 is at least `1`. -/
-theorem one_le_of_pair_bound {c : ℝ} (hc : ∀ (C : Rev (Fin 2)) (x y : Fin 2),
+theorem one_le_of_pair_bound {c : ℝ} (hc : ∀ C : Rev (Fin 2), C.Irreducible → ∀ x y,
     meetTime C ![x, y] ≤ ENNReal.ofReal c * kemenyTime C) : 1 ≤ c := by
-  have h1 := hc (twoStates (1 / 2) (by norm_num) (by norm_num)) 0 1
+  have h1 := hc (twoStates (1 / 2) (by norm_num) (by norm_num)) twoStates_irreducible 0 1
   rw [twoStates_meetTime, twoStates_kemenyTime, mul_one] at h1
   exact ENNReal.one_le_ofReal.1 h1
 
@@ -285,9 +290,9 @@ theorem complete_sum_meetTime (hk : 2 ≤ Fintype.card ι) :
 
 /-- **The constant in Proposition 4.2 is best possible for every number of walks**: if the mean time
 of the first meeting of `k` walks from the reversible law is at most `c` times Kemeny's constant for
-all finite reversible chains, then `c ≥ 1 / (k (k - 1))`. -/
+all finite irreducible reversible chains, then `c ≥ 1 / (k (k - 1))`. -/
 theorem inv_le_of_meet_bound (hk : 2 ≤ Fintype.card ι) {c : ℝ}
-    (hc : ∀ (n : ℕ) (C : Rev (Fin (n + 2))),
+    (hc : ∀ (n : ℕ) (C : Rev (Fin (n + 2))), C.Irreducible →
       ∑ x : ι → Fin (n + 2), ENNReal.ofReal (∏ i, C.pi (x i)) * meetTime C x ≤
         ENNReal.ofReal c * kemenyTime C) :
     1 / ((Fintype.card ι : ℝ) * (Fintype.card ι - 1)) ≤ c := by
@@ -303,7 +308,7 @@ theorem inv_le_of_meet_bound (hk : 2 ≤ Fintype.card ι) {c : ℝ}
       ((n + 2 : ℕ) : ℝ) ^ Fintype.card ι * (1 / ((Fintype.card ι : ℝ) * (Fintype.card ι - 1))) ≤
         max c 0 := by
     intro n
-    have h2 := hc n (complete (Fin (n + 2)))
+    have h2 := hc n (complete (Fin (n + 2))) complete_irreducible
     have hN : (0 : ℝ) < ((n + 2 : ℕ) : ℝ) - 1 := by
       push_cast
       linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]

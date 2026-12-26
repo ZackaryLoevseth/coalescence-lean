@@ -1,4 +1,6 @@
-import Coal.Commute
+module
+
+public import Coal.Commute
 
 /-!
 Voter models on graphs.  In one step of death-birth updating a uniformly random vertex takes the type
@@ -7,6 +9,8 @@ its type to a uniformly random neighbour.  On a connected graph with `N` vertice
 steps until one type is left is less than `(4 / 27) * N ^ 4 + 3 * N ^ 3` for the first rule and less
 than `(9 / 4) * N ^ 4` for the second.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal

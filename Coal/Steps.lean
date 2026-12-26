@@ -1,10 +1,14 @@
-import Coal.Theorem
+module
+
+public import Coal.Theorem
 
 /-!
 Discrete time: the mean number of steps until a set is entered.  Then two criteria that bound mean
 times from above, and uniformization, which turns a chain in continuous time into one in discrete
 time with the same mean times.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal
@@ -14,15 +18,6 @@ namespace Coal
 variable {S : Type*} [MeasurableSpace S]
 
 /-! ### Definitions -/
-
-omit [MeasurableSpace S] in
-/-- The number of steps until the trajectory is in `A`; it is `∞` if it never is. -/
-noncomputable def hitStep (A : Set S) (ω : ℕ → S) : ℝ≥0∞ := ⨅ (n : ℕ) (_ : ω n ∈ A), (n : ℝ≥0∞)
-
-/-- **The mean number of steps** until the chain with transition laws `κ`, started in `s₀`, is
-in `A`. -/
-noncomputable def meanSteps [DiscreteMeasurableSpace S] [Countable S] (κ : S → Measure S)
-    (A : Set S) (s₀ : S) : ℝ≥0∞ := ∫⁻ ω, hitStep A ω ∂chain κ s₀
 
 /-- One step of the chain, acting on functions. -/
 noncomputable def avg (κ : S → Measure S) (g : S → ℝ≥0∞) (s : S) : ℝ≥0∞ := ∫⁻ y, g y ∂κ s

@@ -1,10 +1,14 @@
-import Coal.Groups
+module
+
+public import Coal.Groups
 
 /-!
 Assembly.  For a finite reversible chain the mean time until merging walkers, started from any set of
 places, have become one walker is at most `50` times Kemeny's constant.  Here both times are given
 by first-step equations; `Coal/Theorem.lean` states the result for the random processes themselves.
 -/
+
+@[expose] public section
 
 open Finset Function Filter Topology
 

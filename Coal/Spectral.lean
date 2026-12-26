@@ -1,11 +1,15 @@
-import Coal.AnyTwo
-import Coal.MicchelliWilloughby
+module
+
+public import Coal.AnyTwo
+public import Coal.MicchelliWilloughby
 
 /-!
 **Two independent walks from any two places meet within `3 / 2` of Kemeny's constant**, in the mean:
 the ladder of laws is built from the eigenvalues of the generator, with the theorem of Micchelli and
 Willoughby, and the mean time down the ladder is Kemeny's constant.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function Matrix Polynomial
 open scoped ENNReal

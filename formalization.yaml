@@ -1,0 +1,283 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The mean coalescence time of reversible random walks is less than the maximal commute time"
+  description: >-
+    Start a walker at every state of a finite irreducible reversible Markov chain in continuous time,
+    let the walkers move independently, and let walkers that meet merge. This project proves that the
+    mean time until one walker is left is less than the largest commute time, and so less than twice
+    the largest mean hitting time. Oliveira (2012) had proved a bound of this kind with a constant that
+    is not explicit; no constant below 1 is possible in front of the largest mean hitting time. By
+    duality the same bound holds for the mean time to consensus in the voter model, from any opinions
+    at the start. For voter models on a connected graph with N vertices, N at least 2, the mean number
+    of steps until one type is left is less than (4/27 + 3/N) N^4 under death-birth updating, and less
+    than (9/4) N^4 and (1/4 + 9 N^(-1/3) + 9 N^(-2/3)) N^4 under birth-death updating. The mean
+    coalescence time is also at most 50 times Kemeny's constant. For independent walks that go on when
+    they meet, the project proves three bounds by Kemeny's constant for reversible chains. If k
+    stationary walks run, then the first time at which two of them are in the same state has mean at
+    most Kemeny's constant divided by k(k-1). A walk from any state and a stationary walk first meet in
+    mean time less than Kemeny's constant. Both constants are best possible. Two walks from any two
+    states first meet in mean time at most 3/2 of Kemeny's constant. All statements are about the random
+    processes themselves; in continuous time these have explicit jump chains and exponential waiting
+    times. They are main results of the paper https://hexagonmath.org/2612.06349.
+  authors:
+    - "Zackary Loevseth"
+  responsible_maintainers:
+    - "Zackary Loevseth"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: [math.PR, math.CO]
+  msc2020: [60J27, 60K35, 05C81, 92D15]
+
+sources:
+  - title: "The mean coalescence time of reversible random walks is less than the maximal commute time"
+    authors:
+      - "Zackary Loevseth"
+    id: "https://hexagonmath.org/2612.06349"
+    type: paper
+    location: "Hexagon 2612.06349, version 2, December 2026"
+    relationship: formalizes
+    note: >-
+      The statements have the numbers of version 2. The paper is not peer reviewed. Its introduction
+      says what was known before.
+    license: "CC-BY-4.0"
+    author_endorsement: participated
+  - title: "On the coalescence time of reversible random walks"
+    authors:
+      - "Roberto Imbuzeiro Oliveira"
+    id: "https://doi.org/10.1090/S0002-9947-2011-05523-6"
+    type: paper
+    location: "Trans. Amer. Math. Soc. 364(4) (2012), 2109-2128"
+    relationship: background
+    note: >-
+      Theorem 1.1 there bounds the mean coalescence time by an absolute constant times the largest mean
+      hitting time. The proof of Theorem 1.3 here uses two ideas from that paper.
+  - title: "Reversible Markov Chains and Random Walks on Graphs"
+    authors:
+      - "David Aldous"
+      - "James Allen Fill"
+    id: "https://www.stat.berkeley.edu/~aldous/RWG/book.html"
+    type: book
+    location: "Unfinished monograph, recompiled version of 2014, Chapter 14"
+    relationship: background
+    note: >-
+      Asks for the bound that Oliveira proved (Open Problem 14.13), has Proposition 4.4 with an absolute
+      constant (Section 14.2), and has the values on the complete graph (Section 14.3).
+  - title: "Diversity times of the double star and the barbell under birth-death and death-birth updating"
+    authors:
+      - "Scott Schubr"
+    id: "https://doi.org/10.5281/zenodo.25622442"
+    type: paper
+    location: "Preprint, Zenodo, 22 December 2026; edition 2, 25 December 2026"
+    relationship: background
+    note: >-
+      Asks for an explicit constant (Question 7.3), deduces from Oliveira's theorem that both times on
+      graphs are O(N^4), and has the estimate of resistances behind the bound (9/4) N^4, with a larger
+      constant.
+  - title: "Random walks on regular and irregular graphs"
+    authors:
+      - "Don Coppersmith"
+      - "Uriel Feige"
+      - "James Shearer"
+    id: "https://doi.org/10.1137/S0895480193260595"
+    type: paper
+    location: "SIAM J. Discrete Math. 9(2) (1996), 301-308"
+    relationship: background
+    note: "Has the constant 4/27 for the commute times of simple random walks."
+  - title: "Maintaining diversity in structured populations"
+    authors:
+      - "David A. Brewster"
+      - "Jakub Svoboda"
+      - "Dylan Roscow"
+      - "Krishnendu Chatterjee"
+      - "Josef Tkadlec"
+      - "Martin A. Nowak"
+    id: "https://doi.org/10.1093/pnasnexus/pgaf252"
+    type: paper
+    location: "PNAS Nexus 4(8) (2025), pgaf252"
+    relationship: background
+    note: "Studies the two times on graphs of Theorem 1.2 and has upper bounds of order N^5 log N and N^6 log N."
+  - title: "On functions which preserve the class of Stieltjes matrices"
+    authors:
+      - "Charles A. Micchelli"
+      - "Ralph A. Willoughby"
+    id: "https://doi.org/10.1016/0024-3795(79)90098-3"
+    type: paper
+    location: "Linear Algebra Appl. 23 (1979), 141-156"
+    relationship: background
+    note: >-
+      Theorem 3.2 there is used in the proof of Proposition 4.4. The library proves it from Mathlib
+      alone (MicchelliWilloughby.micchelli_willoughby); it is not one of the compared statements.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers-2025/tree/main/arxiv/2506.12169"
+    relationship: independent
+    note: >-
+      Formalizes "Voter model on heterogeneous directed networks" by Avena, Capannoli, Garlaschelli and
+      Hazra. It has merging walkers on finite directed graphs, their duality with the voter model with
+      two opinions, the mean merging time, defined through the generator of the process, and values on
+      complete graphs and stars. It has no bounds by hitting times, commute times or Kemeny's constant.
+  - id: "https://github.com/holgerdell/lean4-voter-model"
+    relationship: independent
+    note: >-
+      Formalizes "Temporal Conductance and Bounds on the Voter Model for Dynamic Networks" by Rocha
+      Avila, Dell and Lapinskas. It bounds the time to consensus of the lazy voter model in discrete
+      time, on graphs whose edges change, by a conductance. It has no merging walkers.
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: independent
+    note: >-
+      A library that has mean hitting times, the commute time identity and Kemeny's constant for Markov
+      chains in discrete time, and couplings of two walks that stay together once they meet.
+
+status:
+  scope: >-
+    Formalized, with the numbers of version 2 of the paper: Theorems 1.1, 1.2 and 1.3, Remark 2.3,
+    Propositions 4.2, 4.3 and 4.4, the inequality in Proposition 4.1 (the case k = 2 of Proposition
+    4.2), the values on the complete graph after Theorem 1.1, and what the paper says after each of
+    these results about the best constants. These last statements are lower bounds for every constant
+    that could stand there; the mean times in the examples behind them are theorems of the library
+    (Coal.complete_sum_meetTime, Coal.twoStates_meetTime), not compared statements. Not formalized:
+    Theorem 3.1 on chains that are not
+    reversible and the examples at the end of Section 3; the formula for the mean meeting time and the
+    case of equality in Proposition 4.1; the remark on strong stationary times after Proposition 4.4;
+    Proposition 5.1 on the barbell; the propositions of Section 7; Theorem 8.1, the limit law on double
+    stars. Infinite chains are not treated, and discrete time only for the two update rules on graphs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.6 (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude wrote the Lean definitions, statements and proofs and the documentation, and ran Lean,
+        nanoda and lake comparator in a cloud container. It also found most of the proofs of the paper.
+      cost:
+        wall_time: "about five days, 22 to 26 December 2026"
+        spend_usd: "subscription-based"
+        hardware: "cloud container with 4 CPU cores, no GPU"
+    - method: agent
+      models: ["GPT (OpenAI)", "Gemini (Google)"]
+      framework: "ChatGPT, Codex and Gemini"
+      tool_setup: >-
+        GPT found several of the proofs of the paper, among them the first proofs of Proposition 4.1 and
+        of Theorem 1.3 (with the constant 150). Each proof was reviewed by the model that did not find
+        it. Gemini also reviewed Propositions 4.3 and 4.4 and compared Lean statements with the paper.
+  spend_usd: "subscription-based"
+  notes: >-
+    From the paper's section on the use of AI tools: "I designed the AI orchestration, including the
+    instructions and verification steps used throughout the research. Claude found most of the proofs
+    and wrote the initial text, while GPT found several additional proofs. Each proof was independently
+    reviewed by the model that did not find it, and two of the new proofs were also reviewed by Gemini.
+    Claude developed the formal proofs in Lean. I personally read, verified and understood every part
+    of the paper, including the mathematical arguments and their conclusions."
+
+fidelity:
+  divergences: >-
+    (1) In Theorems 1.1 and 1.3 the walkers may start from any set A of places; in the paper A is the
+    whole state space. (2) In Theorem 1.2 the types at the start are arbitrary; in the paper they are
+    all different. (3) The paper assumes throughout that the chain is irreducible. Theorem 1.3, Remark
+    2.3 and Propositions 4.2 and 4.4 are stated without this hypothesis; for a chain that is not
+    irreducible the right side is infinite and the bound says nothing. (4) The paper says that the
+    coalescence time and the time to consensus have the same law; the Lean statement voter_duality is
+    about their means. (5) Kemeny's constant is defined in the paper as the mean time from a fixed
+    place to a random one, which does not depend on the fixed place. The Lean definition takes the mean
+    over the first place too; that both agree is Coal.kemenyTime_eq in the library. (6) The rates q x x
+    are allowed and have no effect. (7) In the general part of Proposition 4.3 the paper assumes t >= 0;
+    in Lean this is not assumed, because it follows from the other hypotheses. No other difference is
+    known.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude (Anthropic)"
+    - "Gemini (Google)"
+  notes: >-
+    Claude and Gemini compared the Lean statements with those of the paper and found no difference in
+    content apart from the ones listed under fidelity. No person has compared the Lean code with the
+    paper line by line. The author has read and checked the paper and its proofs, not the Lean proofs.
+
+alignment:
+  namespace: "Coal"
+  statements:
+    - source: "Theorem 1.1"
+      lean: "Coal.theorem_1_1"
+      module: "Solution"
+      status: "proved"
+      note: "For walkers that start from any set A of places; the paper has A equal to the state space."
+    - source: "Section 1, after Theorem 1.1: the complete graph"
+      lean: "Coal.complete_graph"
+      module: "Solution"
+      status: "proved"
+      note: "For every reversible chain with these jump rates; its reversible law is then uniform."
+    - source: "Section 1, after Theorem 1.1: the constant cannot be less than 1"
+      lean: "Coal.theorem_1_1_constants"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        A bound by c times the largest mean hitting time for all irreducible reversible chains needs
+        c >= 1. The second part, c >= 1/2 for the largest commute time, follows from the values that the
+        paper gives for the complete graph.
+    - source: "Section 1: the coalescence time and the time to consensus"
+      lean: "Coal.voter_duality"
+      module: "Solution"
+      status: "proved"
+      note: "The paper says that the laws are equal; the Lean statement is about the means."
+    - source: "Remark 2.3"
+      lean: "Coal.remark_2_3"
+      module: "Solution"
+      status: "proved"
+      note: "The outer bound of the remark. If all opinions are equal at the start, the time is 0."
+    - source: "Theorem 1.2"
+      lean: "Coal.theorem_1_2"
+      module: "Solution"
+      status: "proved"
+      note: "From any types at the start; the paper has all types different."
+    - source: "Theorem 1.3"
+      lean: "Coal.theorem_1_3"
+      module: "Solution"
+      status: "proved"
+      note: "For walkers that start from any set A of places."
+    - source: "Proposition 4.2, and the inequality in Proposition 4.1 as the case k = 2"
+      lean: "Coal.proposition_4_2"
+      module: "Solution"
+      status: "proved"
+      note: "The mean over the k independent starting places is written as a sum."
+    - source: "Section 4, after Proposition 4.2: the constant is best possible for every k"
+      lean: "Coal.proposition_4_2_constant"
+      module: "Solution"
+      status: "proved"
+      note: "A bound with the constant c for all irreducible reversible chains needs c >= 1/(k(k-1))."
+    - source: "Proposition 4.3, first part"
+      lean: "Coal.proposition_4_3"
+      module: "Solution"
+      status: "proved"
+      note: "Both inequalities."
+    - source: "Proposition 4.3, second part"
+      lean: "Coal.proposition_4_3_general"
+      module: "Solution"
+      status: "proved"
+      note: "G(x, z) is written as the difference of mean hitting times of equation (4) of the paper."
+    - source: "Section 4, after Proposition 4.3: the constant 1 is best possible"
+      lean: "Coal.proposition_4_3_constant"
+      module: "Solution"
+      status: "proved"
+      note: "Already for chains with two states, as in the paper."
+    - source: "Proposition 4.4"
+      lean: "Coal.proposition_4_4"
+      module: "Solution"
+      status: "proved"
+      note: "The same statement."
+    - source: "Section 4, after Proposition 4.4: the best constant is at least 1"
+      lean: "Coal.proposition_4_4_constant"
+      module: "Solution"
+      status: "proved"
+      note: "Already for chains with two states, as in the paper."
+
+acknowledgements: >-
+  Lean 4 and Mathlib. The script scripts/verify-comparator.sh comes from the Palomar template. No code
+  was taken from the related formalizations; they were found when the proofs here were finished.

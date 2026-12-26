@@ -1,10 +1,14 @@
-import Coal.Product
+module
+
+public import Coal.Product
 
 /-!
 A moving target.  Walker `k` is killed when it is at the same place as one of the walkers in `H`.
 As a function of the place of walker `k`, the root mean square (over the other walkers) of the
 survival probability satisfies the same inequality as if it were killed at rate `|H| / h`.
 -/
+
+@[expose] public section
 
 open Finset Function
 

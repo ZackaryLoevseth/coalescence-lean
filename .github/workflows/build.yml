@@ -15,7 +15,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
-      - name: Axioms that the main theorems rest on
+      - name: Axioms that the theorems rest on
         run: |
-          lake env lean Coal/AxiomReport.lean | tee axioms.txt
+          scripts/print-axioms.sh | tee axioms.txt
           diff axioms.txt logs/axioms.txt
+
+  comparator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+      - name: Install bubblewrap, which the sandbox of lake comparator needs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Compare Solution.lean with Challenge.lean
+        run: scripts/verify-comparator.sh

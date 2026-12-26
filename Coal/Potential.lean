@@ -1,4 +1,6 @@
-import Coal.Reversible
+module
+
+public import Coal.Reversible
 
 /-!
 One opinion of the voter model.  Let `B` be the set of places that do *not* hold the opinion, `q` its
@@ -11,6 +13,8 @@ hitting times only.  If one place changes its opinion, `pot` changes by at most 
 mass of the place, because `pot` is concave along the way.  The slopes add up to a drift of at most
 `-(1 - q)`, the mass of the opinion.
 -/
+
+@[expose] public section
 
 open Finset
 

@@ -1,4 +1,6 @@
-import Coal.Commute
+module
+
+public import Coal.Commute
 
 /-!
 Lower bounds for mean times, and the complete graph.  A bounded function that vanishes on `A`, and
@@ -6,6 +8,8 @@ that decreases at rate at most `1` in the mean outside `A`, is a lower bound for
 entry into `A`.  For the complete graph this gives the mean coalescence time exactly, and it shows
 how far the constant in the main theorem is from the truth.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function Filter Topology
 open scoped ENNReal
@@ -134,6 +138,30 @@ noncomputable def complete [Nontrivial V] : Rev V where
     · exact le_rfl
     · exact inv_nonneg.2 (by linarith [one_lt_card_real (V := V)])
   rev x y := by simp only [eq_comm]
+
+omit [DecidableEq V] in
+/-- A chain is determined by its law and its rates. -/
+theorem Rev.ext' {C C' : Rev V} (h1 : C.pi = C'.pi) (h2 : C.q = C'.q) : C = C' := by
+  cases C
+  cases C'
+  subst h1 h2
+  rfl
+
+/-- A chain with these rates is the walk on the complete graph: its reversible law is uniform. -/
+theorem eq_complete [Nontrivial V] {C : Rev V}
+    (hC : ∀ x y, C.q x y = if x = y then 0 else ((Fintype.card V : ℝ) - 1)⁻¹) : C = complete V := by
+  have hn := one_lt_card_real (V := V)
+  have h1 : ∀ x y, C.pi x = C.pi y := by
+    intro x y
+    by_cases h : x = y
+    · rw [h]
+    have h2 := C.rev x y
+    rw [hC, hC, ite_eq_right h, ite_eq_right (Ne.symm h)] at h2
+    exact mul_right_cancel₀ (inv_ne_zero (by linarith)) h2
+  refine Rev.ext' (funext fun x => ?_) (funext fun x => funext fun y => hC x y)
+  have h2 := C.pi_sum
+  rw [sum_congr rfl fun y _ => h1 y x, sum_const, card_univ, nsmul_eq_mul] at h2
+  exact eq_inv_of_mul_eq_one_right h2
 
 /-- The mean time until `k` walkers on the complete graph have become one walker. -/
 noncomputable def waitK (n : ℝ) (k : ℕ) : ℝ := if k = 0 then 0 else (n - 1) * (1 - (k : ℝ)⁻¹)
@@ -298,12 +326,12 @@ theorem complete_commuteTime :
     rw [complete_hitTime h, complete_hitTime h.symm, two_mul]
 
 /-- **How sharp the main theorem is.**  If the mean coalescence time is at most `c` times the largest
-commute time for all finite reversible chains, then `c ≥ 1 / 2`. -/
-theorem half_le_of_bound {c : ℝ} (hc : ∀ (n : ℕ) (C : Rev (Fin (n + 2))),
+commute time for all finite irreducible reversible chains, then `c ≥ 1 / 2`. -/
+theorem half_le_of_bound {c : ℝ} (hc : ∀ (n : ℕ) (C : Rev (Fin (n + 2))), C.Irreducible →
     mergeTime C univ ≤ ENNReal.ofReal c * commuteTime C) : 1 / 2 ≤ c := by
   have h1 : ∀ n : ℕ, 1 - ((n : ℝ) + 2)⁻¹ ≤ 2 * c := by
     intro n
-    have h2 := hc n (complete (Fin (n + 2)))
+    have h2 := hc n (complete (Fin (n + 2))) complete_irreducible
     rw [complete_mergeTime univ_nonempty, complete_commuteTime, card_univ, Fintype.card_fin] at h2
     push_cast at h2
     have hn : (0 : ℝ) < (n : ℝ) + 2 - 1 := by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
@@ -325,12 +353,12 @@ theorem half_le_of_bound {c : ℝ} (hc : ∀ (n : ℕ) (C : Rev (Fin (n + 2))),
   linarith
 
 /-- If the mean coalescence time is at most `c` times the largest mean hitting time for all finite
-reversible chains, then `c ≥ 1`. -/
-theorem one_le_of_bound {c : ℝ} (hc : ∀ (n : ℕ) (C : Rev (Fin (n + 2))),
+irreducible reversible chains, then `c ≥ 1`. -/
+theorem one_le_of_bound {c : ℝ} (hc : ∀ (n : ℕ) (C : Rev (Fin (n + 2))), C.Irreducible →
     mergeTime C univ ≤ ENNReal.ofReal c * ⨆ x, ⨆ y, hitTime C x y) : 1 ≤ c := by
   have h1 : ∀ n : ℕ, 1 - ((n : ℝ) + 2)⁻¹ ≤ c := by
     intro n
-    have h2 := hc n (complete (Fin (n + 2)))
+    have h2 := hc n (complete (Fin (n + 2))) complete_irreducible
     rw [complete_mergeTime univ_nonempty, complete_maxHit, card_univ, Fintype.card_fin] at h2
     push_cast at h2
     have hn : (0 : ℝ) < (n : ℝ) + 2 - 1 := by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # A theorem of Micchelli and Willoughby
@@ -15,6 +17,8 @@ matrix `B` has eigenvalues `ν 0 ≤ ν 1 ≤ ⋯` with `ν i ≤ θ (i + 1)`, a
 that was taken out are written with divided differences of products of factors `X - ν i`.  The
 interlacing of the eigenvalues is proved here too.
 -/
+
+@[expose] public section
 
 open Polynomial Finset
 

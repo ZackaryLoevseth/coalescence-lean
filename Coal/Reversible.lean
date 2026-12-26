@@ -1,25 +1,19 @@
-import Mathlib
+module
+
+public import Coal.Definitions
 
 /-!
 Finite reversible chains in continuous time: the generator, the Dirichlet form, and what the mean
 hitting times say about a function (point evaluation).
 -/
 
+@[expose] public section
+
 open Finset
 
 namespace Coal
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
-
-/-- A finite reversible chain in continuous time: `q x y` is the rate at which the walk jumps from
-`x` to `y`, and `pi` is its reversible law. -/
-structure Rev (V : Type*) [Fintype V] where
-  pi : V → ℝ
-  q : V → V → ℝ
-  pi_pos : ∀ x, 0 < pi x
-  pi_sum : ∑ x, pi x = 1
-  q_nonneg : ∀ x y, 0 ≤ q x y
-  rev : ∀ x y, pi x * q x y = pi y * q y x
 
 namespace Rev
 

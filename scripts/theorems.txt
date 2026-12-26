@@ -1,0 +1,66 @@
+# The main statements (Challenge.lean, proved in Solution.lean)
+Coal.theorem_1_1
+Coal.complete_graph
+Coal.theorem_1_1_constants
+Coal.voter_duality
+Coal.remark_2_3
+Coal.theorem_1_2
+Coal.theorem_1_3
+Coal.proposition_4_2
+Coal.proposition_4_2_constant
+Coal.proposition_4_3
+Coal.proposition_4_3_general
+Coal.proposition_4_3_constant
+Coal.proposition_4_4
+Coal.proposition_4_4_constant
+
+# the mean coalescence time is less than the largest commute time (Theorem 1.1)
+Coal.mergeTime_le_commuteTime
+Coal.mergeTime_lt_commuteTime
+Coal.commuteTime_le_hitTime
+Coal.consensusTime_le
+Coal.mergeTime_eq_consensusTime
+Coal.mergeTime_le_univ
+# no constant below 1/2 for the commute time, none below 1 for the hitting time
+Coal.complete_mergeTime
+Coal.complete_commuteTime
+Coal.half_le_of_bound
+Coal.one_le_of_bound
+# voter models on graphs (Theorem 1.2)
+Coal.deathBirth_lt
+Coal.birthDeath_lt
+Coal.birthDeath_lt_quarter
+# Kemeny's constant (Theorem 1.3)
+Coal.mergeTime_le
+Coal.Rev.coalescence_le
+# two walks (Proposition 4.1 and what follows)
+Coal.mean_mergeTime_le
+Coal.oneSided_mergeTime_le
+Coal.mergeTime_pair_le
+Coal.mergeTime_triangle
+# first meetings of independent walks (Propositions 4.2, 4.3 and 4.4)
+Coal.sum_meetTime_le
+Coal.oneSided_meetTime_le
+Coal.sum_oneSided_meetTime_le
+Coal.meetTime_pair_le
+Coal.oneSided_mergeTime_lt
+Coal.mergeTime_pair_le_half
+# the constants in these propositions can't be improved (4.4: not below 1)
+Coal.inv_le_of_meet_bound
+Coal.one_le_of_oneSided_bound
+Coal.one_le_of_pair_bound
+Coal.twoStates_oneSided
+Coal.complete_sum_meetTime
+# the theorem of Micchelli and Willoughby, and the eigenvalues of a chain
+MicchelliWilloughby.micchelli_willoughby
+Coal.Rev.IsHit.exists_ladder
+# checks of the definitions
+Coal.mergeTime_pair
+Coal.aemeasurable_hit
+Coal.meanHit_walk
+Coal.meanHit_eq_unif
+Coal.kemenyTime_eq
+Coal.kemenyTime_lt_top
+Coal.mergeTime_lt_top
+Coal.commuteTime_lt_top
+Coal.irreducible_of_kemeny

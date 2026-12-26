@@ -1,4 +1,6 @@
-import Coal.Theorem
+module
+
+public import Coal.Theorem
 
 /-!
 Checks of the definitions.  For an irreducible chain the mean hitting times are finite, and they are
@@ -6,15 +8,14 @@ the unique solution of the first-step equations.  Kemeny's constant is finite, a
 on the starting place.
 -/
 
+@[expose] public section
+
 open MeasureTheory Finset Function
 open scoped ENNReal
 
 namespace Coal
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {C : Rev V}
-
-/-- The walk can go from every place to every other place. -/
-def Rev.Irreducible (C : Rev V) : Prop := ∀ x y, Relation.ReflTransGen (fun a b => 0 < C.q a b) x y
 
 omit [DecidableEq V] in
 /-- Minimum principle: a function that is superharmonic away from `z` has its minimum at `z`. -/
@@ -160,7 +161,7 @@ theorem meanHit_walk (hC : C.Irreducible) {m : V → V → ℝ} (hm : C.IsHit m)
 /-- For an irreducible chain Kemeny's constant is finite. -/
 theorem kemenyTime_lt_top (hC : C.Irreducible) : kemenyTime C < ∞ := by
   obtain ⟨m, hm⟩ := exists_isHit hC
-  unfold kemenyTime
+  unfold kemenyTime hitTime
   refine ENNReal.sum_lt_top.2 fun x _ => ENNReal.sum_lt_top.2 fun z _ => ?_
   rw [meanHit_walk hC hm]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top
@@ -175,7 +176,7 @@ theorem kemenyTime_eq (hC : C.Irreducible) (x : V) :
   obtain ⟨m, hm⟩ := exists_isHit hC
   have h0 : ∀ x z, 0 ≤ m x z := hm.nonneg hC
   have h1 : kemenyTime C = ENNReal.ofReal (C.kemeny m) := by
-    unfold kemenyTime Rev.kemeny
+    unfold kemenyTime hitTime Rev.kemeny
     rw [ENNReal.ofReal_sum_of_nonneg fun x _ => sum_nonneg fun z _ =>
       mul_nonneg (mul_pos (C.pi_pos x) (C.pi_pos z)).le (h0 x z)]
     refine sum_congr rfl fun x _ => ?_

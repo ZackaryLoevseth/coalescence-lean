@@ -1,9 +1,13 @@
-import Coal.Main
-import Coal.Process
+module
+
+public import Coal.Main
+public import Coal.Process
 
 /-!
 The result for the random processes themselves.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal
@@ -11,41 +15,6 @@ open scoped ENNReal
 namespace Coal
 
 variable {V : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace V] [DiscreteMeasurableSpace V]
-
-omit [DecidableEq V] in
-instance : DiscreteMeasurableSpace (Finset V) := by
-  have h1 : MeasurableSingletonClass (Finset V) := ⟨fun A => by
-    classical
-    have : ({A} : Set (Finset V)) = ⋂ v, {B | v ∈ B ↔ v ∈ A} := by
-      ext B
-      simp [Finset.ext_iff]
-    rw [this]
-    refine .iInter fun v => ?_
-    by_cases hv : v ∈ A
-    · simpa [hv] using measurableSet_mem_finset v
-    · simpa [hv] using measurableSet_notMem_finset v⟩
-  infer_instance
-
-/-! ### Statement -/
-
-/-- One walker: it jumps from `x` to `y` at rate `q x y`. -/
-noncomputable def walkRate (C : Rev V) (x : V) : Measure V :=
-  ∑ y, ENNReal.ofReal (C.q x y) • Measure.dirac y
-
-/-- Merging walkers, `A` the set of occupied places.  Each walker moves independently of the others:
-the one at `v` jumps to `y` at rate `q v y`.  If there is a walker at `y` already, the two merge. -/
-noncomputable def mergeRate (C : Rev V) (A : Finset V) : Measure (Finset V) :=
-  ∑ v ∈ A, ∑ y, ENNReal.ofReal (C.q v y) • Measure.dirac (insert y (A.erase v))
-
-/-- **Kemeny's constant**: the mean time that one walker needs to go from a random place to an
-independent random place, both chosen from the reversible law. -/
-noncomputable def kemenyTime (C : Rev V) : ℝ≥0∞ :=
-  ∑ x, ∑ z, ENNReal.ofReal (C.pi x * C.pi z) * meanHit (walkRate C) {z} x
-
-/-- **The mean coalescence time**: the mean time until merging walkers, one at each place of `A` at
-the start, have become one walker. -/
-noncomputable def mergeTime (C : Rev V) (A : Finset V) : ℝ≥0∞ :=
-  meanHit (mergeRate C) {B | B.card ≤ 1} A
 
 /-! ### The rates -/
 

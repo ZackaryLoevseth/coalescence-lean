@@ -1,31 +1,34 @@
-import Coal.Reversible
-import Coal.Green
-import Coal.Levels
-import Coal.Schedule
-import Coal.Survival
-import Coal.Product
-import Coal.Target
-import Coal.Compare
-import Coal.Groups
-import Coal.Main
-import Coal.Chain
-import Coal.Process
-import Coal.Theorem
-import Coal.Finite
-import Coal.Potential
-import Coal.Steps
-import Coal.Voter
-import Coal.Dual
-import Coal.Commute
-import Coal.Graph
-import Coal.Updating
-import Coal.Links
-import Coal.TwoWalks
-import Coal.Lower
-import Coal.OneWalk
-import Coal.FirstMeeting
-import Coal.AnyTwo
-import Coal.MicchelliWilloughby
-import Coal.Spectral
-import Coal.Meeting
-import Coal.BestPossible
+module
+
+public import Coal.Definitions
+public import Coal.Reversible
+public import Coal.Green
+public import Coal.Levels
+public import Coal.Schedule
+public import Coal.Survival
+public import Coal.Product
+public import Coal.Target
+public import Coal.Compare
+public import Coal.Groups
+public import Coal.Main
+public import Coal.Chain
+public import Coal.Process
+public import Coal.Theorem
+public import Coal.Finite
+public import Coal.Potential
+public import Coal.Steps
+public import Coal.Voter
+public import Coal.Dual
+public import Coal.Commute
+public import Coal.Graph
+public import Coal.Updating
+public import Coal.Links
+public import Coal.TwoWalks
+public import Coal.Lower
+public import Coal.OneWalk
+public import Coal.FirstMeeting
+public import Coal.AnyTwo
+public import Coal.MicchelliWilloughby
+public import Coal.Spectral
+public import Coal.Meeting
+public import Coal.BestPossible

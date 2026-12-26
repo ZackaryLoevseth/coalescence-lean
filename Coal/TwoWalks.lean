@@ -1,10 +1,14 @@
-import Coal.Graph
+module
+
+public import Coal.Graph
 
 /-!
 **Two independent walks of a finite reversible chain meet within three times Kemeny's constant**, in
 the mean, whatever their starting places are.  If one of them starts from the reversible law, `3 / 2`
 of Kemeny's constant is enough, and if both do, one half of it.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal
@@ -349,7 +353,7 @@ theorem mergeTime_triangle (C : Rev V) (x y z : V) :
 theorem kemenyTime_eq_ofReal {m : V → V → ℝ} (hm : C.IsHit m) (hC : C.Irreducible) :
     kemenyTime C = ENNReal.ofReal (C.kemeny m) := by
   have h0 : ∀ x z, 0 ≤ m x z := hm.nonneg hC
-  unfold kemenyTime Rev.kemeny
+  unfold kemenyTime hitTime Rev.kemeny
   rw [ENNReal.ofReal_sum_of_nonneg fun x _ => sum_nonneg fun z _ =>
     mul_nonneg (mul_pos (C.pi_pos x) (C.pi_pos z)).le (h0 x z)]
   refine sum_congr rfl fun x _ => ?_
@@ -361,7 +365,7 @@ theorem kemenyTime_eq_ofReal {m : V → V → ℝ} (hm : C.IsHit m) (hC : C.Irre
 /-- A finite Kemeny constant means that the chain is irreducible. -/
 theorem irreducible_of_kemeny (h : kemenyTime C ≠ ∞) : C.Irreducible := by
   refine (isHit fun x z hxz => h ?_).irreducible
-  unfold kemenyTime
+  unfold kemenyTime hitTime
   refine ENNReal.sum_eq_top.2 ⟨x, mem_univ x, ENNReal.sum_eq_top.2 ⟨z, mem_univ z, ?_⟩⟩
   rw [show meanHit (walkRate C) {z} x = ∞ from
     top_le_iff.1 (hxz ▸ mean_spent_le (walk_ne_top C)), ENNReal.mul_top]

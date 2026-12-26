@@ -1,9 +1,13 @@
-import Coal.Green
+module
+
+public import Coal.Green
 
 /-!
 The levels `2 ^ j ≤ h x < 2 ^ (j + 1)` and the smoothed masses `d j`, which change by a factor of at
 most `7 / 5` from one level to the next and have total at most `6`.
 -/
+
+@[expose] public section
 
 open Finset
 

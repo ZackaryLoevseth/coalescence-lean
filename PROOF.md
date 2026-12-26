@@ -1,6 +1,6 @@
 # The proofs that the Lean files check, written for a reader
 
-The names in brackets are the Lean theorems.
+The names in brackets are the Lean theorems. The definitions and the main statements are in [Challenge.lean](Challenge.lean).
 
 ## Setting
 
@@ -140,6 +140,7 @@ If k = 0 or l = 0, one of the walks starts from π, and this is Proposition 4.3.
 
 | File | Content |
 |---|---|
+| `Definitions` | every definition that the main statements need; `Challenge.lean` has a copy |
 | `Chain`, `Process` | trajectories of a chain, continuous time, mean times of entry |
 | `Theorem`, `Finite` | walkers, merging walkers, first-step equations, irreducible chains; the bound with τ₀ |
 | `Reversible` | L, mean hitting times, point evaluation |
@@ -258,4 +259,4 @@ By (9) this probability is less than 0.0682, averaged over the random start. If 
 
 Let τ* be the largest τ(A). By the Markov property at time T, τ* ≤ T + 0.0758·τ*, so τ* ≤ 46.2/0.9242 < 50. ∎ [`Good.coal_le`, `coalescence_le`]
 
-In Lean this last step uses only the first-step inequalities for τ. `Process.lean` and `Theorem.lean` then build the continuous-time processes from their jumps and exponential waiting times and show that the mean times of the real processes satisfy these relations. [`mergeTime_le`]
+In Lean this last step uses only the first-step inequalities for τ. `Definitions.lean` builds the continuous-time processes from their jumps and exponential waiting times, and `Process.lean` and `Theorem.lean` show that the mean times of these processes satisfy the relations. [`mergeTime_le`]

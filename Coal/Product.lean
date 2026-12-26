@@ -1,9 +1,13 @@
-import Coal.Survival
+module
+
+public import Coal.Survival
 
 /-!
 Finitely many independent walkers, one label `i : I` for each.  A configuration is a function
 `x : I → V`, and `EI` is the mean when all walkers are independent with law `pi`.
 -/
+
+@[expose] public section
 
 open Finset Function
 

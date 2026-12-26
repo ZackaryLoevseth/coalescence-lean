@@ -1,10 +1,14 @@
-import Coal.Spectral
+module
+
+public import Coal.Spectral
 
 /-!
 **The meeting time of independent walks**: the three bounds in Section 4 of the paper, said about
 independent walks that keep walking after they have met.  In the other files two walks merge when
 they meet.  Until that moment there is no difference, and here this is proved.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal

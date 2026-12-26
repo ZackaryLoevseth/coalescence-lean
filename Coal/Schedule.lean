@@ -1,4 +1,6 @@
-import Coal.Levels
+module
+
+public import Coal.Levels
 
 /-!
 The survival bounds `u j`.  A walker is hunted by one walker for time `30`, then by about
@@ -8,6 +10,8 @@ length `δ`.  With `γ = 1 / 7300`:
 * `u 0 ≤ γ`, and `u j ≤ γ * (d j / 4 + EE j)`;
 * the mean of `u j` is at most `(34 / 5) * γ * d j ^ 2 / 2 ^ j`.
 -/
+
+@[expose] public section
 
 open Finset
 

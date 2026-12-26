@@ -1,9 +1,13 @@
-import Coal.Chain
+module
+
+public import Coal.Chain
 
 /-!
 Markov chains in continuous time, built in the usual way from the states they visit and independent
 exponential waiting times, and the mean time until a set of states is entered.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal
@@ -11,41 +15,6 @@ open scoped ENNReal
 namespace Coal
 
 variable {S : Type*} [MeasurableSpace S]
-
-/-! ### Definitions -/
-
-/-- The law of the next state, for a chain that jumps from `s` into a set `B` at rate `rate s B`.
-A state with total rate `0` is never left. -/
-noncomputable def jump (rate : S → Measure S) (s : S) : Measure S :=
-  if rate s Set.univ = 0 then Measure.dirac s else (rate s Set.univ)⁻¹ • rate s
-
-/-- **The Markov chain in continuous time** with jump rates `rate`, started in `s₀`: the states
-`ω.1 0, ω.1 1, …` in the order in which they are visited, and independent exponential variables
-`ω.2 0, ω.2 1, …` with mean `1`. -/
-noncomputable def ctmc [DiscreteMeasurableSpace S] [Countable S] (rate : S → Measure S) (s₀ : S) :
-    Measure ((ℕ → S) × (ℕ → ℝ)) :=
-  (chain (jump rate) s₀).prod (Measure.infinitePi fun _ => expMeasure 1)
-
-/-- The time spent in the `n`-th state: exponential, with mean one over the total jump rate. -/
-noncomputable def wait (rate : S → Measure S) (ω : (ℕ → S) × (ℕ → ℝ)) (n : ℕ) : ℝ≥0∞ :=
-  ENNReal.ofReal (ω.2 n) / rate (ω.1 n) Set.univ
-
-/-- The time at which the `n`-th state is entered. -/
-noncomputable def enter (rate : S → Measure S) (ω : (ℕ → S) × (ℕ → ℝ)) (n : ℕ) : ℝ≥0∞ :=
-  ∑ k ∈ range n, wait rate ω k
-
-/-- At time `t` the chain is in the state `s`. -/
-def StateAt (rate : S → Measure S) (ω : (ℕ → S) × (ℕ → ℝ)) (t : ℝ≥0∞) (s : S) : Prop :=
-  ∃ n, enter rate ω n ≤ t ∧ t < enter rate ω (n + 1) ∧ ω.1 n = s
-
-/-- The first time at which the chain is in `A`; it is `∞` if there is no such time. -/
-noncomputable def hit (rate : S → Measure S) (A : Set S) (ω : (ℕ → S) × (ℕ → ℝ)) : ℝ≥0∞ :=
-  sInf {t | ∃ s ∈ A, StateAt rate ω t s}
-
-/-- **The mean time** until the chain started in `s₀` is in `A`. -/
-noncomputable def meanHit [DiscreteMeasurableSpace S] [Countable S] (rate : S → Measure S)
-    (A : Set S) (s₀ : S) : ℝ≥0∞ :=
-  ∫⁻ ω, hit rate A ω ∂ctmc rate s₀
 
 /-! ### Exponential variables -/
 
@@ -79,6 +48,13 @@ theorem exp_pos_ae : ∀ᵐ x ∂expMeasure 1, 0 < x := by
 
 /-! ### The time of entry as a sum -/
 
+/-- The time spent in the `n`-th state. -/
+noncomputable def wait (rate : S → Measure S) (ω : (ℕ → S) × (ℕ → ℝ)) (n : ℕ) : ℝ≥0∞ :=
+  ENNReal.ofReal (ω.2 n) / rate (ω.1 n) Set.univ
+
+theorem enter_eq (rate : S → Measure S) (ω : (ℕ → S) × (ℕ → ℝ)) (n : ℕ) :
+    enter rate ω n = ∑ k ∈ range n, wait rate ω k := rfl
+
 /-- The total time spent outside `A` before `A` is entered. -/
 noncomputable def spent (rate : S → Measure S) (A : Set S) (ω : (ℕ → S) × (ℕ → ℝ)) : ℝ≥0∞ :=
   ∑' n, before A n ω.1 * wait rate ω n
@@ -102,7 +78,7 @@ theorem hit_eq_iInf (hr : ∀ s, rate s Set.univ ≠ ∞) (hω : ∀ n, 0 < ω.2
     · rw [ht]
       exact le_top
     · refine sInf_le ⟨ω.1 n, hn, n, le_rfl, ?_, rfl⟩
-      unfold enter at ht ⊢
+      simp only [enter_eq] at ht ⊢
       rw [sum_range_succ]
       refine ENNReal.lt_add_right ht ?_
       unfold wait
@@ -118,7 +94,8 @@ theorem spent_le (hr : ∀ s, rate s Set.univ ≠ ∞) (hω : ∀ n, 0 < ω.2 n)
   rw [hit_eq_iInf hr hω]
   by_cases h : ∃ n, ω.1 n ∈ A
   · have h1 : spent rate A ω = enter rate ω (Nat.find h) := by
-      unfold spent enter
+      rw [enter_eq]
+      unfold spent
       rw [tsum_eq_sum (s := range (Nat.find h))]
       · refine sum_congr rfl fun n hn => ?_
         rw [before_of, one_mul]
@@ -131,7 +108,7 @@ theorem spent_le (hr : ∀ s, rate s Set.univ ≠ ∞) (hω : ∀ n, 0 < ω.2 n)
       apply le_antisymm
       · exact iInf₂_le (f := fun n (_ : ω.1 n ∈ A) => enter rate ω n) (Nat.find h) (Nat.find_spec h)
       · refine le_iInf₂ fun n hn => ?_
-        unfold enter
+        rw [enter_eq, enter_eq]
         refine sum_le_sum_of_subset ?_
         intro k hk
         rw [mem_range] at hk ⊢

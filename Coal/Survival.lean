@@ -1,9 +1,13 @@
-import Coal.Schedule
+module
+
+public import Coal.Schedule
 
 /-!
 The later intervals of the schedule, and the resulting bounds on the number of survivors and on the
 total time.
 -/
+
+@[expose] public section
 
 open Finset
 

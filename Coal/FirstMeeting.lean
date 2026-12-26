@@ -1,4 +1,6 @@
-import Coal.OneWalk
+module
+
+public import Coal.OneWalk
 
 /-!
 **The first meeting of `k` independent walks.**  If all of them start from the reversible law, then
@@ -6,27 +8,14 @@ the mean time until two of them are at the same place is at most Kemeny's consta
 `k (k - 1)`.
 -/
 
+@[expose] public section
+
 open MeasureTheory Finset Function
 open scoped ENNReal
 
 namespace Coal
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-! ### Statement -/
-
-/-- Two of the walks are at the same place; `x i` is the place of the walk `i`. -/
-def Met (ι V : Type*) : Set (ι → V) := {x | ∃ i j, i ≠ j ∧ x i = x j}
-
-/-- **Independent walks**, `x i` the place of the walk `i`: each of them jumps from its place `v` to
-`a` at rate `q v a`, whatever the others do. -/
-noncomputable def walksRate [MeasurableSpace V] (C : Rev V) (x : ι → V) : Measure (ι → V) :=
-  ∑ i, ∑ a, ENNReal.ofReal (C.q (x i) a) • Measure.dirac (update x i a)
-
-/-- **The mean time until two of the walks are at the same place for the first time**, if they start
-at the places `x`. -/
-noncomputable def meetTime [MeasurableSpace V] [DiscreteMeasurableSpace V] (C : Rev V)
-    (x : ι → V) : ℝ≥0∞ := meanHit (walksRate C) (Met ι V) x
 
 /-! ### Functions of several places -/
 

@@ -1,4 +1,6 @@
-import Coal.Dual
+module
+
+public import Coal.Dual
 
 /-!
 **The mean coalescence time of a finite reversible chain is less than its largest commute time.**
@@ -6,6 +8,8 @@ import Coal.Dual
 The theorem is stated for the random processes themselves: walkers that move in continuous time with
 independent exponential waiting times and merge when they meet, and the voter model.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal
@@ -115,11 +119,9 @@ theorem commuteTime_pos [Nontrivial V] (C : Rev V) : 0 < commuteTime C := by
   rw [mean_spent_step (walk_ne_top C) (show x ∉ ({y} : Set V) from hxy)]
   exact lt_of_lt_of_le (ENNReal.inv_pos.2 (walk_ne_top C x)) le_self_add
 
-/-- **Theorem.**  For an irreducible reversible chain with at least two states the mean coalescence
-time is less than the largest commute time. -/
-theorem mergeTime_lt_commuteTime [Nontrivial V] {C : Rev V} (hC : C.Irreducible) (A : Finset V) :
-    mergeTime C A < commuteTime C := by
-  refine (mergeTime_le_commuteTime C A).trans_lt ?_
+/-- The bound in the main theorem is less than the largest commute time. -/
+theorem factor_mul_commuteTime_lt [Nontrivial V] {C : Rev V} (hC : C.Irreducible) :
+    ENNReal.ofReal (1 - 2 / 3 * ∑ x, C.pi x ^ 3) * commuteTime C < commuteTime C := by
   have h1 : ENNReal.ofReal (1 - 2 / 3 * ∑ x, C.pi x ^ 3) < 1 := by
     rw [← ENNReal.ofReal_one]
     refine (ENNReal.ofReal_lt_ofReal_iff one_pos).2 ?_
@@ -128,5 +130,11 @@ theorem mergeTime_lt_commuteTime [Nontrivial V] {C : Rev V} (hC : C.Irreducible)
   calc _ < 1 * commuteTime C :=
         ENNReal.mul_lt_mul_left (commuteTime_pos C).ne' (commuteTime_lt_top hC).ne h1
     _ = _ := one_mul _
+
+/-- **Theorem.**  For an irreducible reversible chain with at least two states the mean coalescence
+time is less than the largest commute time. -/
+theorem mergeTime_lt_commuteTime [Nontrivial V] {C : Rev V} (hC : C.Irreducible) (A : Finset V) :
+    mergeTime C A < commuteTime C :=
+  (mergeTime_le_commuteTime C A).trans_lt (factor_mul_commuteTime_lt hC)
 
 end Coal

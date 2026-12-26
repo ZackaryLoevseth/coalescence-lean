@@ -1,11 +1,15 @@
-import Coal.Steps
-import Coal.Potential
+module
+
+public import Coal.Steps
+public import Coal.Potential
 
 /-!
 The voter model on a finite reversible chain, started from any opinions.  The place `v` takes the
 opinion of the place `y` at rate `q v y`.  The mean time until all places have the same opinion is
 less than the largest mean round trip of one walker.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal
@@ -14,36 +18,7 @@ namespace Coal
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {O : Type*}
 
-/-! ### Statement -/
-
-/-- All places have the same opinion. -/
-def Consensus (V O : Type*) : Set (V → O) := {ξ | ∀ x y, ξ x = ξ y}
-
-/-- **The voter model**, `ξ x` the opinion of `x`: the place `v` takes the opinion of `y` at rate
-`q v y`. -/
-noncomputable def voterRate [MeasurableSpace O] (C : Rev V) (ξ : V → O) : Measure (V → O) :=
-  ∑ v, ∑ y, ENNReal.ofReal (C.q v y) • Measure.dirac (update ξ v (ξ y))
-
 variable [Fintype O] [DecidableEq O] [MeasurableSpace O] [DiscreteMeasurableSpace O]
-
-omit [DecidableEq V] [DecidableEq O] in
-instance : DiscreteMeasurableSpace (V → O) := by
-  have h1 : MeasurableSingletonClass (V → O) := by infer_instance
-  have h2 : Countable (V → O) := by infer_instance
-  infer_instance
-
-/-- **The mean time to consensus**, from the opinions `ξ` at the start. -/
-noncomputable def consensusTime (C : Rev V) (ξ : V → O) : ℝ≥0∞ :=
-  meanHit (voterRate C) (Consensus V O) ξ
-
-/-- The mean time in which one walker that starts at `x` reaches `y`. -/
-noncomputable def hitTime [MeasurableSpace V] [DiscreteMeasurableSpace V] (C : Rev V) (x y : V) :
-    ℝ≥0∞ := meanHit (walkRate C) {y} x
-
-/-- **The largest commute time**: the largest mean time for a walker to go from one place to another
-and back. -/
-noncomputable def commuteTime [MeasurableSpace V] [DiscreteMeasurableSpace V] (C : Rev V) : ℝ≥0∞ :=
-  ⨆ x, ⨆ y, hitTime C x y + hitTime C y x
 
 /-! ### The rates -/
 

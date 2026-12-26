@@ -1,10 +1,14 @@
-import Coal.Reversible
+module
+
+public import Coal.Reversible
 
 /-!
 The operator `D b f = L f + b f / h` ("walk, and die at `x` at rate `b / h x`"), the minimum
 principle for it, and its inverse, the Green operator, with a positive symmetric kernel that is at
 most `min (c b x) (c b y)`, where `c b x = h x - 1 + 2 / b`.
 -/
+
+@[expose] public section
 
 open Finset
 

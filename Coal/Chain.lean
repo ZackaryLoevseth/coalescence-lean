@@ -1,8 +1,12 @@
-import Mathlib
+module
+
+public import Coal.Definitions
 
 /-!
 Finite Markov chains as probability measures on trajectories.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped ENNReal
@@ -11,30 +15,10 @@ namespace Coal
 
 variable {S : Type*} [MeasurableSpace S] [DiscreteMeasurableSpace S] [Countable S]
 
-open Classical in
-/-- The transition laws `κ` as a kernel.  A state whose law is not a probability measure is frozen;
-this never happens in the chains used here. -/
-noncomputable def toKernel (κ : S → Measure S) : Kernel S S :=
-  Kernel.ofFunOfCountable fun s => if IsProbabilityMeasure (κ s) then κ s else Measure.dirac s
-
 theorem toKernel_apply {κ : S → Measure S} (h : ∀ s, IsProbabilityMeasure (κ s)) (s : S) :
     toKernel κ s = κ s := by
   classical
   exact ite_eq_left (h s)
-
-instance (κ : S → Measure S) : IsMarkovKernel (toKernel κ) := by
-  classical
-  refine ⟨fun s => ?_⟩
-  change IsProbabilityMeasure (if IsProbabilityMeasure (κ s) then κ s else Measure.dirac s)
-  split_ifs with h
-  · exact h
-  · infer_instance
-
-/-- The law of the trajectory `ω 0, ω 1, ω 2, …` of the Markov chain with transition laws `κ`
-that starts in the state `s₀`. -/
-noncomputable def chain (κ : S → Measure S) (s₀ : S) : Measure (ℕ → S) :=
-  Kernel.trajMeasure (X := fun _ => S) (Measure.dirac s₀) fun n =>
-    (toKernel κ).comap (fun h : (i : Iic n) → S => h ⟨n, mem_Iic.2 le_rfl⟩) (measurable_pi_apply _)
 
 variable {κ : S → Measure S} {s₀ : S}
 

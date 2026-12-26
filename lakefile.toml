@@ -1,15 +1,11 @@
 name = "Coal"
-version = "0.1.0"
+version = "0.2.0"
 keywords = ["math"]
-defaultTargets = ["Coal"]
-
-allowNonModules = true # these files use plain `import Mathlib`; keeps the build log short
+defaultTargets = ["Coal", "Challenge", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
-weak.linter.mathlibStandardSet = true
-maxSynthPendingDepth = 3
 
 [[require]]
 name = "mathlib"
@@ -19,3 +15,8 @@ rev = "v4.37.0-rc1"
 [[lean_lib]]
 name = "Coal"
 
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

@@ -1,5 +1,7 @@
-import Coal.Voter
-import Coal.Finite
+module
+
+public import Coal.Voter
+public import Coal.Finite
 
 /-!
 The voter model and merging walkers.  A step replaces the map `M` by `M ∘ g` for the voter model and
@@ -8,6 +10,8 @@ and leaves the others where they are.  A product of independent maps with the sa
 law in both orders.  So the mean time to consensus, from different opinions everywhere, is the mean
 time until walkers from every place have become one walker.
 -/
+
+@[expose] public section
 
 open MeasureTheory Finset Function
 open scoped ENNReal
